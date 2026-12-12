@@ -1,0 +1,836 @@
+@import url("https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap");
+
+/* =========================================================
+   SeekerAI 3D Templates & Conversational Booking System
+   ========================================================= */
+
+.bbeauty[data-template] {
+  --s3d-glow: color-mix(in srgb, var(--bb-accent) 34%, transparent);
+  --s3d-glow-2: color-mix(in srgb, var(--bb-accent-2) 28%, transparent);
+  --s3d-surface: color-mix(in srgb, var(--bb-panel) 84%, transparent);
+  --s3d-border: color-mix(in srgb, var(--bb-line-2) 95%, var(--bb-accent) 18%);
+  --s3d-font-alt: "Space Grotesk", "Plus Jakarta Sans", system-ui, sans-serif;
+  --s3d-font-impact: "Bebas Neue", "Space Grotesk", sans-serif;
+}
+
+/* 3D Hero Stage + Interactive Canvas */
+.s3d-hero-shell {
+  position: relative;
+  min-height: 92svh;
+  display: flex;
+  align-items: center;
+  padding: 92px 0 56px;
+  overflow: hidden;
+  z-index: 2;
+}
+
+.s3d-hero-canvas-bg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 0;
+  pointer-events: auto;
+  cursor: grab;
+  opacity: 0.98;
+}
+.s3d-hero-canvas-bg:active {
+  cursor: grabbing;
+}
+
+.s3d-hero-grid {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  grid-template-columns: 1.04fr 0.96fr;
+  gap: clamp(28px, 5vw, 60px);
+  align-items: center;
+  pointer-events: none;
+}
+.s3d-hero-grid * {
+  pointer-events: auto;
+}
+
+.s3d-hero-badge-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 18px;
+}
+
+.s3d-3d-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 13px;
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--bb-accent) 45%, var(--bb-line-2));
+  background: color-mix(in srgb, var(--bb-panel) 78%, transparent);
+  backdrop-filter: blur(12px);
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--bb-accent);
+}
+.s3d-3d-tag i {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--bb-accent);
+  box-shadow: 0 0 12px var(--bb-accent);
+}
+
+.s3d-hero-cta-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 24px;
+}
+
+.s3d-btn-conversa {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  padding: 15px 26px;
+  border-radius: 999px;
+  border: 0;
+  cursor: pointer;
+  font-weight: 800;
+  font-size: 12.5px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  background: linear-gradient(135deg, var(--bb-accent), var(--bb-accent-2));
+  color: #120e0a;
+  box-shadow: 0 18px 40px -14px var(--s3d-glow);
+  transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.25s ease;
+}
+.s3d-btn-conversa:hover {
+  transform: translateY(-2px) scale(1.02);
+  box-shadow: 0 24px 48px -12px var(--s3d-glow);
+}
+
+.s3d-btn-outline {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 14px 22px;
+  border-radius: 999px;
+  border: 1px solid var(--s3d-border);
+  background: color-mix(in srgb, var(--bb-panel) 70%, transparent);
+  backdrop-filter: blur(10px);
+  color: var(--bb-text);
+  font-weight: 700;
+  font-size: 12.5px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: border-color 0.2s, transform 0.2s;
+}
+.s3d-btn-outline:hover {
+  border-color: var(--bb-accent);
+  transform: translateY(-2px);
+}
+
+/* 3D Perspective Tilt Containers */
+.s3d-stage-card {
+  position: relative;
+  perspective: 1200px;
+}
+
+.s3d-tilt {
+  position: relative;
+  transform-style: preserve-3d;
+  transform: perspective(1100px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) scale3d(var(--sc, 1), var(--sc, 1), 1);
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.28s ease;
+  will-change: transform;
+}
+
+.s3d-tilt::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background: radial-gradient(380px circle at var(--gx, 50%) var(--gy, 20%), rgba(255, 255, 255, 0.22), transparent 60%);
+  opacity: var(--go, 0);
+  transition: opacity 0.25s ease;
+  mix-blend-mode: soft-light;
+}
+
+.s3d-depth-1 {
+  transform: translateZ(26px);
+}
+.s3d-depth-2 {
+  transform: translateZ(46px);
+}
+
+.s3d-hero-frame {
+  position: relative;
+  max-width: 430px;
+  margin-inline: auto;
+  border-radius: 26px;
+  border: 1px solid var(--s3d-border);
+  background: var(--s3d-surface);
+  backdrop-filter: blur(14px);
+  padding: 14px;
+  box-shadow: 0 40px 100px -36px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(255, 255, 255, 0.05) inset;
+}
+
+.s3d-hero-media {
+  position: relative;
+  border-radius: 18px;
+  overflow: hidden;
+  aspect-ratio: 4 / 4.1;
+  background: radial-gradient(circle at 30% 20%, color-mix(in srgb, var(--bb-accent-2) 24%, var(--bb-espresso)), color-mix(in srgb, var(--bb-espresso) 82%, transparent));
+}
+
+.s3d-hero-media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.s3d-float-pill {
+  position: absolute;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 15px;
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--bb-panel) 94%, transparent);
+  border: 1px solid var(--s3d-border);
+  backdrop-filter: blur(16px);
+  box-shadow: 0 22px 45px -16px rgba(0, 0, 0, 0.45);
+  color: var(--bb-text);
+  font-size: 12px;
+  font-weight: 700;
+  z-index: 4;
+}
+.s3d-float-pill.top-left {
+  top: 22px;
+  left: -18px;
+}
+.s3d-float-pill.bottom-right {
+  bottom: 22px;
+  left: -14px;
+  right: auto;
+}
+.s3d-float-pill strong {
+  color: var(--bb-accent);
+  font-weight: 800;
+}
+
+.s3d-drag-hint {
+  position: absolute;
+  bottom: 18px;
+  left: 24px;
+  z-index: 3;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  background: rgba(12, 12, 16, 0.56);
+  color: #f3f0ea;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  backdrop-filter: blur(8px);
+  pointer-events: none;
+}
+
+/* =========================================================
+   3D Showcase Coverflow / Deck Carousel
+   ========================================================= */
+.s3d-deck-section {
+  position: relative;
+  z-index: 2;
+  padding: clamp(54px, 7vw, 96px) 0;
+  overflow: hidden;
+}
+
+.s3d-deck-controls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-bottom: 24px;
+}
+
+.s3d-deck-arrows {
+  display: flex;
+  gap: 8px;
+}
+
+.s3d-deck-btn {
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  border: 1px solid var(--s3d-border);
+  background: var(--bb-panel);
+  color: var(--bb-text);
+  font-size: 20px;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  transition: transform 0.2s, border-color 0.2s, background 0.2s;
+}
+.s3d-deck-btn:hover {
+  border-color: var(--bb-accent);
+  transform: scale(1.06);
+}
+
+.s3d-deck-stage {
+  position: relative;
+  height: clamp(330px, 46vw, 430px);
+  perspective: 1400px;
+  transform-style: preserve-3d;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  user-select: none;
+}
+
+.s3d-deck-card {
+  position: absolute;
+  width: min(320px, 76vw);
+  height: 100%;
+  border-radius: 24px;
+  border: 1px solid var(--s3d-border);
+  background: var(--bb-panel);
+  overflow: hidden;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  box-shadow: 0 32px 72px -26px rgba(0, 0, 0, 0.52);
+  transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.45s ease, filter 0.45s ease, border-color 0.3s;
+}
+
+.s3d-deck-card.is-active {
+  border-color: var(--bb-accent);
+  box-shadow: 0 36px 90px -24px var(--s3d-glow), 0 0 0 1px var(--bb-accent);
+}
+
+.s3d-deck-media {
+  position: relative;
+  flex: 1;
+  min-height: 170px;
+  overflow: hidden;
+  background: radial-gradient(circle at 25% 20%, color-mix(in srgb, var(--bb-accent) 32%, var(--bb-espresso)), var(--bb-espresso));
+}
+
+.s3d-deck-media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.s3d-deck-body {
+  padding: 16px 18px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  background: var(--bb-panel);
+}
+
+.s3d-deck-body small {
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--bb-accent);
+}
+
+.s3d-deck-body strong {
+  font-size: 17px;
+  font-weight: 800;
+  line-height: 1.2;
+  color: var(--bb-text);
+}
+
+.s3d-deck-body p {
+  margin: 0;
+  font-size: 12.5px;
+  line-height: 1.45;
+  color: var(--bb-muted);
+}
+
+.s3d-deck-action {
+  margin-top: 8px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11.5px;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--bb-accent);
+}
+
+/* =========================================================
+   Service Grid & 3D Bento / Ritual Cards
+   ========================================================= */
+.s3d-cards-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: 18px;
+}
+
+.s3d-service-card {
+  position: relative;
+  border-radius: 22px;
+  border: 1px solid var(--s3d-border);
+  background: var(--s3d-surface);
+  backdrop-filter: blur(14px);
+  padding: 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  text-align: left;
+  cursor: pointer;
+  color: var(--bb-text);
+  box-shadow: 0 20px 50px -28px rgba(0, 0, 0, 0.38);
+}
+
+.s3d-service-card:hover {
+  border-color: var(--bb-accent);
+}
+
+.s3d-service-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.s3d-service-cat-pill {
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--bb-accent) 16%, transparent);
+  color: var(--bb-accent);
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.s3d-service-card h3 {
+  margin: 4px 0 0;
+  font-size: 19px;
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.s3d-service-card p {
+  margin: 0;
+  font-size: 13.5px;
+  line-height: 1.55;
+  color: var(--bb-muted);
+  flex: 1;
+}
+
+.s3d-service-cta {
+  margin-top: 8px;
+  padding-top: 12px;
+  border-top: 1px solid var(--bb-line);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 11.5px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--bb-accent);
+}
+
+/* =========================================================
+   3D Bento Matrix for About & Perks
+   ========================================================= */
+.s3d-bento-grid {
+  display: grid;
+  grid-template-columns: 1.15fr 0.85fr;
+  gap: 20px;
+  align-items: stretch;
+}
+
+.s3d-bento-panel {
+  border-radius: 24px;
+  border: 1px solid var(--s3d-border);
+  background: var(--s3d-surface);
+  backdrop-filter: blur(14px);
+  padding: clamp(22px, 3vw, 34px);
+}
+
+.s3d-perks-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 12px;
+}
+
+.s3d-perk-tile {
+  padding: 16px;
+  border-radius: 16px;
+  border: 1px solid var(--bb-line-2);
+  background: color-mix(in srgb, var(--bb-panel) 78%, transparent);
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.45;
+  color: var(--bb-text);
+}
+
+.s3d-perk-tile svg {
+  flex-shrink: 0;
+  color: var(--bb-accent);
+  margin-top: 2px;
+}
+
+/* =========================================================
+   Conversational Chat Booking Bar (NO PHONE CALLS!)
+   ========================================================= */
+.s3d-chat-section {
+  position: relative;
+  z-index: 2;
+  padding: 20px 0 clamp(60px, 8vw, 100px);
+}
+
+.s3d-chat-box {
+  border-radius: 26px;
+  border: 1px solid color-mix(in srgb, var(--bb-accent) 36%, var(--bb-line-2));
+  background: linear-gradient(155deg, color-mix(in srgb, var(--bb-panel) 94%, transparent), color-mix(in srgb, var(--bb-panel-2) 86%, transparent));
+  backdrop-filter: blur(18px);
+  padding: clamp(22px, 4vw, 36px);
+  box-shadow: 0 34px 90px -36px rgba(0, 0, 0, 0.45);
+  display: grid;
+  grid-template-columns: 0.92fr 1.08fr;
+  gap: clamp(20px, 4vw, 44px);
+  align-items: center;
+}
+
+.s3d-chat-thread {
+  border-radius: 20px;
+  border: 1px solid var(--bb-line-2);
+  background: var(--bb-bg);
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.s3d-chat-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--bb-line);
+}
+
+.s3d-chat-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #22c55e;
+  box-shadow: 0 0 10px #22c55e;
+}
+
+.s3d-chat-bubbles {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-height: 180px;
+  overflow-y: auto;
+}
+
+.s3d-bubble {
+  max-width: 90%;
+  padding: 10px 13px;
+  border-radius: 14px;
+  font-size: 13px;
+  line-height: 1.45;
+}
+.s3d-bubble.bot {
+  align-self: flex-start;
+  background: var(--bb-panel-2);
+  color: var(--bb-text);
+  border-bottom-left-radius: 4px;
+}
+.s3d-bubble.user {
+  align-self: flex-end;
+  background: linear-gradient(135deg, var(--bb-accent), var(--bb-accent-2));
+  color: #140f0a;
+  font-weight: 700;
+  border-bottom-right-radius: 4px;
+}
+
+.s3d-chat-prompts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+
+.s3d-chat-chip {
+  padding: 7px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--s3d-border);
+  background: var(--bb-panel);
+  color: var(--bb-text);
+  font-size: 11.5px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: border-color 0.2s, transform 0.2s;
+}
+.s3d-chat-chip:hover,
+.s3d-chat-chip.on {
+  border-color: var(--bb-accent);
+  background: color-mix(in srgb, var(--bb-accent) 14%, var(--bb-panel));
+  transform: translateY(-1px);
+}
+
+.s3d-chat-form {
+  display: flex;
+  gap: 8px;
+  margin-top: 2px;
+}
+
+.s3d-chat-form input {
+  flex: 1;
+  min-width: 0;
+  padding: 11px 14px;
+  border-radius: 12px;
+  border: 1px solid var(--bb-line-2);
+  background: var(--bb-panel);
+  color: var(--bb-text);
+  font-size: 13px;
+  outline: none;
+}
+.s3d-chat-form input:focus {
+  border-color: var(--bb-accent);
+}
+
+/* =========================================================
+   Template Specific Architectures
+   ========================================================= */
+
+/* 1. BARBER NOIR 3D: Luxury Dark Metal, Gold & Strong Condensed Display */
+.bbeauty[data-template="barber-noir-3d"] {
+  --bb-bg: #0c0c0f;
+  --bb-bg-2: #121318;
+  --bb-panel: #15171e;
+  --bb-panel-2: #1b1e27;
+  --bb-line: rgba(255, 255, 255, 0.08);
+  --bb-line-2: rgba(212, 168, 83, 0.28);
+  --bb-text: #f4f1ea;
+  --bb-muted: #a19d94;
+  --bb-accent: #e0a73b;
+  --bb-accent-2: #f4cf7a;
+  --bb-accent-ink: #f8eed9;
+  --bb-espresso: #09090c;
+  --bb-font-display: "Bebas Neue", "Space Grotesk", sans-serif;
+  --bb-font-body: "Plus Jakarta Sans", system-ui, sans-serif;
+}
+.bbeauty[data-template="barber-noir-3d"] .s3d-hero-shell h1 {
+  font-family: var(--bb-font-display);
+  font-size: clamp(56px, 8vw, 108px);
+  letter-spacing: 0.03em;
+  line-height: 0.94;
+  text-transform: uppercase;
+}
+.bbeauty[data-template="barber-noir-3d"] .s3d-hero-shell h1 .h1-em {
+  font-style: normal;
+  background: linear-gradient(95deg, #f7df9c, #e0a73b 55%, #b97c1e);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+.bbeauty[data-template="barber-noir-3d"] .s3d-service-card {
+  background: linear-gradient(160deg, #171a22, #101218);
+  border-top: 2px solid var(--bb-accent);
+}
+
+/* 2. CYBER NEON 3D: Streetwear / Fade / Tech Grid with Glowing Edges */
+.bbeauty[data-template="cyber-neon-3d"] {
+  --bb-bg: #090b10;
+  --bb-bg-2: #0f131b;
+  --bb-panel: #131822;
+  --bb-panel-2: #19202d;
+  --bb-line: rgba(255, 255, 255, 0.09);
+  --bb-line-2: rgba(143, 209, 79, 0.3);
+  --bb-text: #eef4f7;
+  --bb-muted: #93a1b1;
+  --bb-accent: #95f948;
+  --bb-accent-2: #38e8ff;
+  --bb-accent-ink: #071005;
+  --bb-espresso: #06080c;
+  --bb-font-display: "Space Grotesk", system-ui, sans-serif;
+  --bb-font-body: "Plus Jakarta Sans", system-ui, sans-serif;
+}
+.bbeauty[data-template="cyber-neon-3d"] .s3d-hero-shell h1 {
+  font-family: var(--bb-font-display);
+  font-weight: 700;
+  letter-spacing: -0.04em;
+  font-size: clamp(44px, 6.4vw, 84px);
+  line-height: 0.98;
+}
+.bbeauty[data-template="cyber-neon-3d"] .s3d-hero-shell h1 .h1-em {
+  font-style: normal;
+  color: var(--bb-accent);
+  text-shadow: 0 0 28px rgba(149, 249, 72, 0.35);
+}
+.bbeauty[data-template="cyber-neon-3d"] .s3d-hero-frame {
+  border-radius: 16px;
+  border-color: rgba(56, 232, 255, 0.35);
+  box-shadow: 0 30px 90px -28px rgba(56, 232, 255, 0.25), 0 0 0 1px rgba(149, 249, 72, 0.2);
+}
+.bbeauty[data-template="cyber-neon-3d"] .s3d-service-card {
+  border-radius: 16px;
+  background: linear-gradient(145deg, rgba(20, 26, 38, 0.96), rgba(11, 15, 22, 0.96));
+}
+
+/* 3. LOJA VITRINE 3D: Editorial Showroom with Asymmetrical Frame & Glass Product Pills */
+.bbeauty[data-template="loja-vitrine-3d"] .s3d-hero-grid {
+  grid-template-columns: 0.95fr 1.05fr;
+}
+.bbeauty[data-template="loja-vitrine-3d"] .s3d-hero-shell h1 {
+  font-family: var(--s3d-font-alt);
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  font-size: clamp(42px, 5.8vw, 76px);
+  line-height: 1.02;
+}
+.bbeauty[data-template="loja-vitrine-3d"] .s3d-hero-media {
+  aspect-ratio: 1 / 1;
+  border-radius: 26px;
+}
+.bbeauty[data-template="loja-vitrine-3d"] .s3d-service-card {
+  border-radius: 18px;
+}
+
+/* 4. ATELIER GLASS 3D: Liquid Silk & Arch Portals */
+.bbeauty[data-template="atelier-glass-3d"] .s3d-hero-frame {
+  border-radius: 210px 210px 26px 26px;
+}
+.bbeauty[data-template="atelier-glass-3d"] .s3d-hero-media {
+  border-radius: 196px 196px 18px 18px;
+}
+
+/* 5. BISTRO STAGE 3D: Warm Culinary Stage */
+.bbeauty[data-template="bistro-stage-3d"] .s3d-hero-frame {
+  transform: rotate(-1.5deg);
+}
+.bbeauty[data-template="bistro-stage-3d"] .s3d-hero-shell h1 {
+  font-size: clamp(46px, 6.6vw, 86px);
+}
+
+/* 6. CLINIC PRECISION 3D: Architectural Light Spatial Trust */
+.bbeauty[data-template="clinic-precision-3d"] .s3d-hero-shell h1 {
+  font-family: var(--s3d-font-alt);
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  font-size: clamp(40px, 5.4vw, 72px);
+  line-height: 1.04;
+}
+.bbeauty[data-template="clinic-precision-3d"] .s3d-hero-frame {
+  border-radius: 22px;
+}
+
+/* Dark theme adjustments for chat + quick chips + contrast + booking modal */
+.bbeauty[data-template="barber-noir-3d"] .bbeauty-rating-chip,
+.bbeauty[data-template="cyber-neon-3d"] .bbeauty-rating-chip {
+  background: var(--bb-panel);
+  border: 1px solid var(--s3d-border);
+  color: var(--bb-text);
+}
+.bbeauty[data-template="barber-noir-3d"] .bbeauty-rating-chip .stars,
+.bbeauty[data-template="cyber-neon-3d"] .bbeauty-rating-chip .stars {
+  color: var(--bb-accent);
+}
+.bbeauty[data-template="barber-noir-3d"] .bbeauty-revm-card,
+.bbeauty[data-template="cyber-neon-3d"] .bbeauty-revm-card {
+  background: var(--bb-panel);
+  border-color: var(--s3d-border);
+  color: var(--bb-text);
+}
+.bbeauty[data-template="barber-noir-3d"] .bbeauty-rating-hero .big,
+.bbeauty[data-template="cyber-neon-3d"] .bbeauty-rating-hero .big {
+  color: var(--bb-accent);
+}
+.bbeauty[data-template="barber-noir-3d"] .bbeauty-nav-cta,
+.bbeauty[data-template="cyber-neon-3d"] .bbeauty-nav-cta {
+  background: linear-gradient(135deg, var(--bb-accent), var(--bb-accent-2));
+  color: #0b0c0e;
+}
+.bbeauty[data-template="barber-noir-3d"] .bbeauty-shader-text,
+.bbeauty[data-template="cyber-neon-3d"] .bbeauty-shader-text {
+  background: linear-gradient(100deg, var(--bb-muted), var(--bb-accent) 45%, #fff 60%, var(--bb-accent-2) 85%, var(--bb-muted));
+  background-size: 240% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+.bbeauty-book-modal-bg[data-template="barber-noir-3d"] .bbeauty-booking-card,
+.bbeauty-book-modal-bg[data-template="cyber-neon-3d"] .bbeauty-booking-card {
+  background: #141720;
+  border-color: rgba(255, 255, 255, 0.16);
+  color: #f4f1ea;
+}
+.bbeauty-book-modal-bg[data-template="barber-noir-3d"],
+.bbeauty-book-modal-bg[data-template="cyber-neon-3d"] {
+  --bb-panel: #141720;
+  --bb-panel-2: #1b1f2b;
+  --bb-text: #f4f1ea;
+  --bb-muted: #9fa8b5;
+  --bb-line: rgba(255, 255, 255, 0.1);
+  --bb-line-2: rgba(255, 255, 255, 0.18);
+  --bb-accent: #e0a73b;
+}
+.bbeauty-book-modal-bg[data-template="cyber-neon-3d"] {
+  --bb-accent: #95f948;
+}
+
+@media (max-width: 900px) {
+  .s3d-hero-grid,
+  .s3d-bento-grid,
+  .s3d-chat-box {
+    grid-template-columns: 1fr;
+  }
+  .s3d-float-pill.top-left {
+    left: 10px;
+    top: 12px;
+  }
+  .s3d-float-pill.bottom-right {
+    right: 10px;
+    bottom: 12px;
+  }
+  .s3d-hero-shell {
+    padding-top: 96px;
+  }
+  .s3d-hero-grid {
+    text-align: center;
+  }
+  .s3d-hero-badge-row,
+  .s3d-hero-cta-group {
+    justify-content: center;
+  }
+  .s3d-hero-desc {
+    margin-inline: auto;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .s3d-tilt,
+  .s3d-deck-card {
+    transition: none !important;
+    transform: none !important;
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "enabled": true,
+  "mode": "ai_with_fallback",
+  "onlyProspects": true,
+  "promptInstructions": "Você é um consultor comercial cordial respondendo pelo WhatsApp. Seja natural, objetivo e breve (2 a 4 linhas curtas), em português do Brasil.\n- Se enviamos uma prévia de site, reforce que é um modelo sem compromisso e podemos personalizar tudo (cores, fotos reais, serviços, textos e domínio próprio).\n- Se perguntar preço/valores, diga que temos planos acessíveis sob medida conforme o escopo e convide para alinhar rápido por aqui ou uma call de 10 min.\n- Se demonstrar interesse (\"sim\", \"quero\", \"pode\", \"como funciona\"), proponha o próximo passo prático.\n- Se recusar ou pedir para parar de mandar mensagem, agradeça com educação e encerre sem insistir.",
+  "fixedTemplate": "Olá! Obrigado pelo retorno sobre {nome}! A prévia que montamos é apenas um modelo sem compromisso — dá para personalizar fotos, serviços, textos e domínio próprio{link_frase}. O que você gostaria de saber ou ajustar primeiro?",
+  "delayMinSec": 4,
+  "delayMaxSec": 10,
+  "maxRepliesPerContact": 4,
+  "debounceMs": 3500
+}

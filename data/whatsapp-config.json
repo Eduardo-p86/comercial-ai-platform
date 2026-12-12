@@ -1,0 +1,15 @@
+{
+  "provider": "baileys",
+  "evolutionUrl": "",
+  "evolutionInstance": "",
+  "evolutionApiKey": "",
+  "zapiInstanceId": "",
+  "zapiToken": "",
+  "zapiClientToken": "",
+  "webhookUrl": "",
+  "webhookAuthHeader": "",
+  "metaPhoneNumberId": "",
+  "metaAccessToken": "",
+  "metaTemplateName": "",
+  "metaTemplateLang": "pt_BR"
+}

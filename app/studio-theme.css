@@ -1,0 +1,79 @@
+/* SeekerAI Studio Obsidian + Volt Telemetry Override */
+:root {
+  color-scheme: dark;
+  --ink: #08080b;
+  --panel: #101116;
+  --panel-raised: #171820;
+  --white: #f5f5f0;
+  --fg2: #d6d8df;
+  --muted: #9398a6;
+  --violet: #d2ff00;
+  --violet-light: #e5ff66;
+  --cyan: #69e8cc;
+  --ok: #5be3a8;
+  --border: rgba(255, 255, 255, 0.11);
+  --selected: #d2ff00;
+  --selected-text: #08080b;
+}
+
+[data-theme="light"] {
+  color-scheme: light;
+  --ink: #f4f4ef;
+  --panel: #ffffff;
+  --panel-raised: #ebeae3;
+  --white: #0c0d11;
+  --fg2: #2b2d35;
+  --muted: #646874;
+  --violet: #111318;
+  --violet-light: #3b3f4c;
+  --selected: #111318;
+  --selected-text: #d2ff00;
+}
+
+.button-primary {
+  background: var(--violet);
+  color: #08080b !important;
+  border-color: var(--violet);
+  font-weight: 750;
+  letter-spacing: 0.02em;
+}
+[data-theme="light"] .button-primary {
+  color: #d2ff00 !important;
+}
+
+.seek-chip.active {
+  background: var(--selected);
+  color: var(--selected-text);
+  border-color: var(--selected);
+  font-weight: 700;
+}
+
+.shell-sidebar {
+  border-right: 1px solid var(--border);
+  background: linear-gradient(180deg, var(--panel) 0%, var(--ink) 100%);
+}
+
+.shell-nav a.active {
+  background: rgba(210, 255, 0, 0.12);
+  color: var(--violet-light);
+  border: 1px solid rgba(210, 255, 0, 0.35);
+}
+[data-theme="light"] .shell-nav a.active {
+  background: rgba(17, 19, 24, 0.09);
+  color: var(--violet);
+  border-color: rgba(17, 19, 24, 0.25);
+}
+
+.dash-panel,
+.stat-card,
+.lead-card {
+  border: 1px solid var(--border);
+  transition: border-color .2s ease, transform .2s ease;
+}
+
+.dash-panel:hover,
+.lead-card:hover {
+  border-color: rgba(210, 255, 0, 0.32);
+}
+
+.design-fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:12px;border:1px solid var(--border);border-radius:12px;padding:16px;margin-block:12px}.design-fields label{display:grid;align-content:start;gap:5px;font-size:14px}.design-fields :is(input,select,textarea){max-width:100%;width:100%;padding:9px;color:var(--white);background:var(--ink);border:1px solid var(--border);border-radius:6px}.design-fields input[type=color]{min-height:38px}.design-offers{grid-column:1/-1;display:grid;gap:8px}.design-offer{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px}.design-overlay{position:fixed;inset:0;background:#000a;z-index:9500;display:grid;place-items:center;padding:15px}.design-dialog{max-height:90dvh;overflow:auto;background:var(--panel);padding:20px;border-radius:14px;width:min(760px,100%)}
