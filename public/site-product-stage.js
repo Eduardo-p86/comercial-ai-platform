@@ -68,6 +68,39 @@
     },{threshold:.34})
     chapters.forEach(chapter=>chapterObserver.observe(chapter))
   }
+  // Editorial reveal-on-scroll: elementos com .cp-reveal sobem suavemente ao entrar na viewport.
+  const revealTargets=[...document.querySelectorAll('.cp-reveal')]
+  if(revealTargets.length){
+    if(reduce.matches){revealTargets.forEach(el=>el.classList.add('is-in'))}
+    else{
+      const revealObserver=new IntersectionObserver(entries=>{
+        entries.forEach(entry=>{
+          if(entry.isIntersecting){entry.target.classList.add('is-in');revealObserver.unobserve(entry.target)}
+        })
+      },{threshold:.18,rootMargin:'0px 0px -6% 0px'})
+      revealTargets.forEach(el=>revealObserver.observe(el))
+    }
+  }
+  // Parallax discreto nas artes dos capítulos (respeita movimento reduzido).
+  if(!reduce.matches){
+    const arts=[...document.querySelectorAll('.cp-chapter-art img')]
+    if(arts.length && 'IntersectionObserver' in window){
+      let parallaxFrame=0
+      const parallax=()=>{
+        parallaxFrame=0
+        for(const img of arts){
+          const rect=img.parentElement.getBoundingClientRect()
+          if(rect.bottom<0||rect.top>innerHeight)continue
+          const progress=(rect.top+rect.height/2-innerHeight/2)/innerHeight
+          img.style.transform=`translateY(${(progress*-7).toFixed(2)}%) scale(1.06)`
+        }
+      }
+      const scheduleParallax=()=>{if(!parallaxFrame)parallaxFrame=requestAnimationFrame(parallax)}
+      window.addEventListener('scroll',scheduleParallax,{passive:true})
+      window.addEventListener('resize',scheduleParallax)
+      scheduleParallax()
+    }
+  }
   track.classList.toggle('cp-static',reduce.matches)
   syncScroll()
   setProgress(progress)

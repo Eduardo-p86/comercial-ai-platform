@@ -1,0 +1,81 @@
+/* ============================================================
+   CAMADA PREMIUM px-* — ritmo editorial sobre a base cp-*
+   Referência: landonorris.com — papel gigante, assimetria,
+   números como elementos gráficos, rodapé com grade.
+   ============================================================ */
+
+/* ---------- Introdução editorial: página inteira, tipo gigante ---------- */
+.px-intro{min-height:92svh;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(220px,.45fr);align-content:center;gap:clamp(2rem,6vw,8rem);padding:clamp(5rem,14svh,12rem) clamp(20px,8vw,150px);position:relative}
+.px-intro::before{content:"";position:absolute;inset:auto 0 0 0;height:1px;background:color-mix(in srgb,currentColor 18%,transparent)}
+.px-intro h2{font:500 clamp(4rem,11.5vw,15rem)/.82 var(--f-serif),Georgia,serif;letter-spacing:-.075em;max-width:11ch;margin-top:1.6rem}
+.px-intro p{align-self:end;font:500 clamp(1.1rem,1.45vw,1.45rem)/1.5 var(--f-sans),system-ui,sans-serif;max-width:26ch;opacity:.82}
+
+/* ---------- Capítulos assimétricos com número monumental ---------- */
+.px-chapter{grid-template-columns:minmax(0,.72fr) minmax(0,1.28fr);min-height:min(108svh,1100px);position:relative}
+.px-chapter:nth-child(even){grid-template-columns:minmax(0,1.28fr) minmax(0,.72fr)}
+.px-chapter .cp-chapter-copy{padding:clamp(3rem,9vw,11rem) clamp(2.4rem,6vw,7rem) clamp(3rem,9vw,11rem) clamp(20px,8vw,150px);justify-content:center}
+.px-chapter:nth-child(even) .cp-chapter-copy{padding:clamp(3rem,9vw,11rem) clamp(20px,8vw,150px) clamp(3rem,9vw,11rem) clamp(2.4rem,6vw,7rem)}
+.px-chapter .cp-chapter-copy::before{content:"0" counter(px-ch);counter-increment:px-ch;position:absolute;top:clamp(1.4rem,4vw,4rem);right:clamp(1.4rem,4vw,4rem);font:700 clamp(6rem,14vw,15rem)/1 var(--f-sans),Arial,sans-serif;letter-spacing:-.1em;opacity:.07;pointer-events:none}
+.cp-chapters{counter-reset:px-ch}
+.px-chapter:nth-child(even) .cp-chapter-copy::before{right:auto;left:clamp(1.4rem,4vw,4rem)}
+.px-chapter .cp-chapter-copy h2{font:800 clamp(4.2rem,10.5vw,14rem)/.8 var(--f-sans),Arial,sans-serif;letter-spacing:-.105em;max-width:8ch;margin:1.4rem 0 2.6rem}
+.px-chapter:nth-child(even) .cp-chapter-copy h2{font-family:var(--f-serif),Georgia,serif;font-style:italic;font-weight:450;letter-spacing:-.06em}
+.px-chapter .cp-chapter-copy p{font:450 clamp(1.05rem,1.35vw,1.35rem)/1.6 var(--f-sans),system-ui,sans-serif;max-width:32ch}
+.px-chapter .cp-chapter-link{margin-top:3rem;font-size:1.05rem}
+.px-chapter .cp-chapter-art{min-height:min(72svh,780px);align-self:center;margin:clamp(1.5rem,4vw,4rem);border-radius:2px}
+.px-chapter .cp-chapter-art img{filter:saturate(.94) contrast(1.05)}
+.px-chapter .cp-chapter-art figcaption{font:650 .72rem ui-monospace,monospace;letter-spacing:.14em}
+
+/* ---------- Especificações: cabeçalho sticky gigante ---------- */
+.px-specs{padding:clamp(6rem,15vw,15rem) clamp(20px,8vw,150px)}
+.px-specs .cp-spec-head h2{font:850 clamp(3.6rem,9vw,12rem)/.82 var(--f-sans),Arial,sans-serif;letter-spacing:-.1em;max-width:7ch}
+.px-specs .cp-spec-list article{padding:2rem 0;transition:padding-left .45s cubic-bezier(.16,1,.3,1)}
+.px-specs .cp-spec-list article:hover{padding-left:1.2rem}
+.px-specs .cp-spec-list h3{font:700 clamp(1.4rem,2.4vw,2.3rem)/1.05 var(--f-sans),system-ui,sans-serif;letter-spacing:-.04em}
+
+/* ---------- Galeria editorial: moldura fina e legenda grande ---------- */
+.px-spread{padding:clamp(5rem,12vw,13rem) clamp(20px,8vw,150px)}
+.px-spread h2{font:500 clamp(3.4rem,8.5vw,11rem)/.84 var(--f-serif),Georgia,serif;letter-spacing:-.065em}
+.px-spread .cp-slides figure{position:relative}
+.px-spread .cp-slides img{outline:1px solid color-mix(in srgb,currentColor 22%,transparent);outline-offset:-1px}
+
+/* ---------- Equipe e avaliações ---------- */
+.px-team h2,.px-proof h2{font:450 clamp(3.2rem,8vw,10rem)/.88 var(--f-serif),Georgia,serif;letter-spacing:-.06em;max-width:12ch}
+.px-team article{padding:1.6rem 0;transition:padding-left .4s cubic-bezier(.16,1,.3,1)}
+.px-team article:hover{padding-left:1rem}
+.px-team article strong{font:700 clamp(1.3rem,2vw,1.9rem)/1.1 var(--f-sans),system-ui,sans-serif;letter-spacing:-.03em}
+.px-proof blockquote p{font:450 clamp(1.35rem,2.4vw,2.4rem)/1.18 var(--f-serif),Georgia,serif;letter-spacing:-.03em}
+
+/* ---------- Rodapé em grade monumental ---------- */
+.px-footer{padding-bottom:clamp(3rem,7vw,7rem)}
+.px-footer-grid{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(160px,.8fr) minmax(200px,.9fr) minmax(150px,.7fr);gap:clamp(2rem,5vw,6rem);padding-block:clamp(3rem,6vw,6rem);border-top:1px solid #fff2;position:relative;z-index:3}
+.px-footer-grid strong{display:block;font:800 clamp(2.4rem,5vw,5.5rem)/.9 var(--f-sans),system-ui,sans-serif;letter-spacing:-.08em;margin:.8rem 0 1.6rem}
+.px-footer-grid .cp-section-label{opacity:.6}
+.px-footer-grid p{margin:.8rem 0 0;font-size:.92rem;line-height:1.6;opacity:.85}
+.px-hours{display:grid;gap:.35rem;margin-top:.8rem;font-size:.86rem;opacity:.85}
+.px-hours span{display:flex;justify-content:space-between;gap:1rem;border-bottom:1px solid #fff1;padding-bottom:.35rem}
+.px-hours b{font-weight:650;opacity:.75}
+.px-footer-cta{display:inline-flex;align-items:center;gap:.8rem;margin-top:.4rem;padding:.85rem 1.5rem;border-radius:99px;background:var(--cp-spot);color:var(--cp-stock);font:700 .95rem var(--f-sans),system-ui,sans-serif;transition:transform .3s cubic-bezier(.16,1,.3,1)}
+.px-footer-cta:hover{transform:scale(1.045)}
+.px-footer .cp-marquee{border-block:0;padding:1.4rem 0;margin-bottom:clamp(2rem,5vw,5rem);font-size:inherit}
+.px-footer .cp-marquee-row{font:800 clamp(3rem,7vw,8rem)/1 var(--f-sans),Arial,sans-serif;letter-spacing:-.07em;opacity:.16}
+
+/* ---------- Movimento reduzido: tudo estático e legível ---------- */
+@media(prefers-reduced-motion:reduce){
+ .px-footer-cta:hover,.px-specs .cp-spec-list article:hover,.px-team article:hover{transform:none;padding-left:0}
+}
+
+/* ---------- Responsivo: coluna única com ritmo preservado ---------- */
+@media(max-width:960px){
+ .px-intro{grid-template-columns:1fr;min-height:70svh;gap:2rem;padding:5rem 20px}
+ .px-intro h2{max-width:100%}
+ .px-chapter,.px-chapter:nth-child(even){display:flex;flex-direction:column;min-height:0}
+ .px-chapter:nth-child(even) .cp-chapter-art{order:0}
+ .px-chapter .cp-chapter-copy,.px-chapter:nth-child(even) .cp-chapter-copy{padding:3.4rem 20px 2.6rem}
+ .px-chapter .cp-chapter-copy::before,.px-chapter:nth-child(even) .cp-chapter-copy::before{top:1.2rem;right:20px;left:auto;font-size:clamp(5rem,24vw,9rem)}
+ .px-chapter .cp-chapter-art{margin:0 20px 3rem;min-height:0;aspect-ratio:1.05}
+ .px-specs .cp-spec-head h2{font-size:clamp(3.2rem,15vw,6rem)}
+ .px-footer-grid{grid-template-columns:1fr;gap:2.2rem}
+ .px-footer-grid strong{font-size:clamp(2.2rem,10vw,3.6rem)}
+ .px-footer .cp-marquee-row{font-size:clamp(2.4rem,13vw,5rem)}
+}

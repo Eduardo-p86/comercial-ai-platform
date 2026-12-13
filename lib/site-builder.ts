@@ -89,6 +89,7 @@ const assetCache: {
   cssCine?: string
   vendorJs?: string
   cine3dJs?: string
+  premiumCss?: string
 } = {}
 
 function readAsset(relPath: string, key: keyof typeof assetCache): string {
@@ -110,6 +111,7 @@ function getSiteAssets() {
     cssCine: readAsset('site-cinematic.css', 'cssCine'),
     vendorJs: readAsset(path.join('vendor', 'skr-vendor.min.js'), 'vendorJs'),
     cine3dJs: readAsset('site-cinematic-3d.js', 'cine3dJs'),
+    premiumCss: readAsset('site-premium-refined.css', 'premiumCss'),
   }
 }
 
@@ -1062,7 +1064,7 @@ export function buildSiteHtml(input: SiteBuildInput, rawCopy: Partial<SiteCopy>)
     faq: Array.isArray(rawCopy.faq) && rawCopy.faq.length > 0 ? rawCopy.faq.slice(0, 6) : fallback.faq,
   }
 
-  const { cssCine, vendorJs, cine3dJs, commerceJs, commerceCss, productJs, campaignCss } = getSiteAssets()
+  const { cssCine, vendorJs, cine3dJs, commerceJs, commerceCss, productJs, campaignCss, premiumCss } = getSiteAssets()
   const design = cleanDesign(input.design)
   if (design.name) input.leadName = design.name
   if (design.whatsapp !== undefined) input.leadPhone = design.whatsapp
@@ -1199,7 +1201,7 @@ ${fontLinks}
 <style>
 ${legacy ? cssCine : 'body{margin:0}'}
 ${commerceCss}
-${legacy ? '' : campaignCss}
+${legacy ? '' : campaignCss + '\n' + premiumCss}
 ${tokenInlineCss}
 </style>
 </head>
