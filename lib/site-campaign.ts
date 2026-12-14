@@ -28,15 +28,16 @@ export const campaignArt: Partial<Record<SiteTemplateMeta['sceneMode'],Art>> = {
 
 export function campaignHero(p: {
   meta:SiteTemplateMeta; experience:Experience; name:string; city:string; title:string; intro:string
-  customTitle?:boolean; customIntro?:boolean; material:string; campaignPhoto:string; poster:string; personalAccent?:string
+  customTitle?:boolean; customIntro?:boolean; material:string; campaignPhoto:string; poster:string; videoUrl?:string; shaderMode?:string; personalAccent?:string
 }, esc:(value:unknown)=>string) {
   const a=campaignArt[p.meta.sceneMode]!
   const swatches=a.palette
   const headline=p.customTitle ? esc(p.title) : a.headline.map((word,i)=>`<span${i?' class="cp-em"':''}>${esc(word)}</span>`).join(' ')
   const detail=a.close.map((word,i)=>`<span${i?' class="cp-em"':''}>${esc(word)}</span>`).join(' ')
   const nav=`<nav class="cp-nav" aria-label="Principal"><a class="cp-wordmark" href="#ch-hero"><i aria-hidden="true"></i>${esc(p.name)}</a><div><a href="#colecao">Galeria</a><a class="cp-nav-action" href="#selecao">${esc(p.experience.menu)} <span aria-hidden="true">↗</span></a></div></nav>`
-  return `<section class="cp-track" id="ch-hero" data-art="${a.style}" style="--stock:${swatches[0]};--type:${swatches[1]};--spot:${p.personalAccent || swatches[2]}"><div class="cp-screen">
-    <div class="cp-material" aria-hidden="true"><img src="${esc(p.material)}" alt=""><img class="cp-primary" src="${esc(p.campaignPhoto)}" alt="" fetchpriority="high"></div><div class="cp-print" aria-hidden="true"></div>
+  const videoTag = p.videoUrl ? `<video class="cp-video-src" data-cp-video src="${esc(p.videoUrl)}" poster="${esc(p.campaignPhoto)}" autoplay loop muted playsinline preload="auto"></video><canvas class="cp-video-gl" aria-hidden="true"></canvas>` : ''
+  return `<section class="cp-track" id="ch-hero" data-art="${a.style}" data-shader-mode="${esc(p.shaderMode || 'lando')}" style="--stock:${swatches[0]};--type:${swatches[1]};--spot:${p.personalAccent || swatches[2]}"><div class="cp-screen">
+    <div class="cp-material" aria-hidden="true"><img class="cp-mat-bg" src="${esc(p.material)}" alt=""><img class="cp-primary" src="${esc(p.campaignPhoto)}" alt="" fetchpriority="high">${videoTag}</div><div class="cp-print" aria-hidden="true"></div>
     ${nav}
     <div class="cp-body"><div class="cp-caption"><p class="cp-kicker">${esc(p.meta.segment)} <span aria-hidden="true">/</span> ${esc(p.city.split(',')[0])}</p>
       <div class="cp-titles"><h1 class="cp-title${p.customTitle?' cp-custom':''}">${headline}</h1><p aria-hidden="true" class="cp-title cp-detail-title">${detail}</p></div>

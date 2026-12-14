@@ -7,7 +7,7 @@ export const html = (s: unknown) => String(s ?? '').replace(/[&<>"']/g, c => ({'
 export const brl = (cents: number) => new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(cents / 100)
 
 type Page = {
-  name: string; city: string; title: string; intro: string; photos: string[]; poster: string; material:string; campaignPhoto:string; personalAccent?:string; customTitle?:boolean; customIntro?:boolean; team?: {name:string;role:string}[]; meta: SiteTemplateMeta
+  name: string; city: string; title: string; intro: string; photos: string[]; poster: string; material:string; campaignPhoto:string; videoUrl?:string; secondaryVideoUrl?:string; shaderMode?:string; personalAccent?:string; customTitle?:boolean; customIntro?:boolean; team?: {name:string;role:string}[]; meta: SiteTemplateMeta
   experience: Experience; offers: Offer[]; demo: boolean; address?: string; hours?: Record<string,string>; maps?: string; instagram?: string; reviews?: SiteReview[]
 }
 /** Rvela o último trecho do texto em serifa itálica — contraste editorial. */
@@ -37,15 +37,19 @@ export function commercialSection(e: Experience, offers: Offer[], demo: boolean)
   <p role="status" class="pk-feedback"></p></form></div></section>`
 }
 export function renderPremium(p: Page) {
-  const {meta,experience:e} = p
-  const art = campaignArt[meta.sceneMode] || campaignArt.gelato!
-  const photos = [...new Set([p.campaignPhoto, ...p.photos].filter(Boolean))].slice(0,3)
-  const moments = `<section class="cp-spread px-spread" id="colecao" aria-label="Galeria"><header class="cp-reveal"><div><small class="cp-section-label">Arquivo visual</small><h2>Galeria</h2></div><div class="cp-spread-controls"><output aria-live="polite">1 / ${photos.length}</output><button type="button" data-step="-1" aria-label="Imagem anterior">←</button><button type="button" data-step="1" aria-label="Próxima imagem">→</button></div></header><div class="cp-slides">${photos.map((photo,i)=>`<figure class="cp-reveal"${d(i*.1)}${i===0?' data-active':i===1?' data-next':''}><img src="${html(photo)}" loading="lazy" decoding="async" alt="${html(meta.editorialChapters[i] || meta.segment)}"/><figcaption><b>0${i+1}</b> ${html(meta.editorialChapters[i] || meta.segment)}</figcaption></figure>`).join('')}</div></section>`
+  const { meta, offers, experience: e } = p;
+  const art = campaignArt[meta.sceneMode] || campaignArt.gelato!;
+  const photos = [...new Set([p.campaignPhoto, ...p.photos].filter(Boolean))].slice(0,3);
+
+  const moments = `<section class="cp-spread px-spread" id="colecao" aria-label="Galeria"><header class="cp-reveal"><div><small class="cp-section-label">Arquivo visual</small><h2>Galeria</h2></div><div class="cp-spread-controls"><output aria-live="polite">1 / ${photos.length}</output><button type="button" data-step="-1" aria-label="Imagem anterior">←</button><button type="button" data-step="1" aria-label="Próxima imagem">→</button></div></header><div class="cp-slides">${photos.map((photo,i)=>`<figure class="cp-reveal"${d(i*.1)}${i===0?' data-active':i===1?' data-next':''}><img src="${html(photo)}" loading="lazy" decoding="async" alt="${html(meta.editorialChapters[i] || meta.segment)}"/><figcaption><b>0${i+1}</b> ${html(meta.editorialChapters[i] || meta.segment)}</figcaption></figure>`).join('')}</div></section>`;
   const chapters = meta.editorialChapters.slice(0,3).map((chapter, i) => {
     const offer = p.offers[i % Math.max(1, p.offers.length)]
     const photo = i % 2 === 0 ? p.campaignPhoto : p.material
     const text = offer?.description || art.detail
-    return `<section class="cp-chapter px-chapter" data-chapter="${i}" aria-labelledby="cp-chapter-${i}"><div class="cp-chapter-copy"><small class="cp-section-label cp-reveal">Capítulo 0${i+1} — ${html(meta.segment)}</small><h2 id="cp-chapter-${i}" class="cp-reveal"${d(.08)}>${html(chapter)}</h2><p class="cp-reveal"${d(.16)}>${html(text)}</p><a href="#selecao" class="cp-chapter-link cp-reveal"${d(.24)}>${html(offer?.name || e.action)} <span aria-hidden="true">↗</span></a></div><figure class="cp-chapter-art cp-reveal"><img src="${html(photo)}" loading="lazy" decoding="async" alt="${html(chapter)}"/><figcaption>0${i+1}</figcaption></figure></section>`
+    const artMedia = i === 0 && (p.secondaryVideoUrl || p.videoUrl)
+      ? `<video src="${html(p.secondaryVideoUrl || p.videoUrl)}" poster="${html(photo)}" autoplay loop muted playsinline preload="auto"></video>`
+      : `<img src="${html(photo)}" loading="lazy" decoding="async" alt="${html(chapter)}"/>`
+    return `<section class="cp-chapter px-chapter" data-chapter="${i}" aria-labelledby="cp-chapter-${i}"><div class="cp-chapter-copy"><small class="cp-section-label cp-reveal">Capítulo 0${i+1} — ${html(meta.segment)}</small><h2 id="cp-chapter-${i}" class="cp-reveal"${d(.08)}>${html(chapter)}</h2><p class="cp-reveal"${d(.16)}>${html(text)}</p><a href="#selecao" class="cp-chapter-link cp-reveal"${d(.24)}>${html(offer?.name || e.action)} <span aria-hidden="true">↗</span></a></div><figure class="cp-chapter-art cp-reveal">${artMedia}<figcaption>0${i+1}</figcaption></figure></section>`
   }).join('')
   const specs = `<section class="cp-specs px-specs" id="detalhes" aria-labelledby="cp-spec-title"><div class="cp-spec-head cp-reveal"><small class="cp-section-label">Escolha com contexto</small><h2 id="cp-spec-title">${html(e.menu)}</h2><p>${html(art.intro)}</p></div><div class="cp-spec-list">${p.offers.slice(0,4).map((offer,i)=>`<article class="cp-reveal"${d(Math.min(.3, i * .07))}><span>0${i+1}</span><div><h3>${html(offer.name)}</h3><p>${html(offer.description || 'Consulte a equipe para combinar os detalhes.')}</p></div><strong>${offer.cents === undefined ? 'Sob consulta' : brl(offer.cents)}</strong></article>`).join('')}</div></section>`
   const shop = commercialSection(e,p.offers,p.demo)
@@ -58,6 +62,7 @@ export function renderPremium(p: Page) {
   const strip = stripWords.length > 1 ? `<div class="cp-marquee" aria-hidden="true"><div class="cp-marquee-row">${stripHtml}${stripHtml}</div></div>` : ''
   const hoursHtml = Object.entries(p.hours || {}).map(([day,h])=>`<span><b>${html(day)}</b> ${html(h)}</span>`).join('')
   return `<div class="pk-site cp-site" data-layout="${e.layout}" style="--cp-stock:${html(art.palette[0])};--cp-type:${html(art.palette[1])};--cp-spot:${p.personalAccent || art.palette[2]}">
+  <div class="cp-cursor" data-cp-cursor aria-hidden="true"><span></span></div>
   <main>${campaignHero(p,html)}<section class="cp-intro px-intro"><small class="cp-section-label cp-reveal">Uma experiência de ${html(meta.segment)}</small><h2 class="cp-reveal"${d(.08)}>${emTail(p.customIntro ? p.intro : art.intro)}</h2><p class="cp-reveal"${d(.16)}>${html(art.detail)}</p></section><div class="cp-chapters">${chapters}</div>${specs}${moments}<section class="cp-commerce" id="pedido">${shop}</section>${team}${testimonials}</main>
   <footer class="pk-footer cp-footer px-footer" id="contato">${strip}<div class="px-footer-grid"><div class="cp-reveal"><small class="cp-section-label">Fale com a equipe</small><strong>${html(p.name)}</strong>${p.demo ? '' : `<a class="px-footer-cta" href="#selecao">${html(e.action)} ↗</a>`}</div><div class="cp-reveal"${d(.08)}><small class="cp-section-label">Onde estamos</small><p>${html(p.address || p.city)}</p></div><div class="cp-reveal"${d(.16)}><small class="cp-section-label">Horários</small><div class="px-hours">${hoursHtml || `<span><b>Seg a Sáb</b> Consulte a equipe</span>`}</div></div><nav class="cp-reveal"${d(.24)} aria-label="Links finais">${links}<a href="#ch-hero">Voltar ao início ↑</a></nav></div></footer></div>`
 }

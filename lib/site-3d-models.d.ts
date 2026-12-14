@@ -30,6 +30,7 @@ export interface ModelRig {
   fit: number
   baseRotX: number
   baseRotY: number
+  isChroma?: boolean
   setGlass(theme: 'dark' | 'paper'): void
   tick(t: number, st: ModelTickState): void
   dispose(): void
@@ -82,3 +83,36 @@ export function createParticleField(
   P: Pick<ModelPalette, 'accent' | 'accentDeep'>,
   count?: number
 ): ParticleField
+
+export interface VideoShaderLayer {
+  uniforms: Record<string, { value: unknown }>
+  enabled: boolean
+  setTheme(isDark: boolean, bgHex?: string): void
+  setShaderMode(modeName: 'meraia' | 'ethiack' | 'falsesaint' | 'lando'): void
+  render(
+    renderer: THREE.WebGLRenderer,
+    rect: { left: number; top: number; right: number; bottom: number; width: number; height: number },
+    vw: number,
+    vh: number,
+    mouseX: number,
+    mouseY: number,
+    dt?: number,
+    scrollVel?: number
+  ): void
+  dispose(): void
+}
+
+export function createVideoShaderLayer(
+  T: typeof THREE,
+  opts?: {
+    videoEl?: HTMLVideoElement | null
+    fallbackImgEl?: HTMLImageElement | null
+    accent?: string
+    bgColor?: string
+    shaderMode?: 'meraia' | 'ethiack' | 'falsesaint' | 'lando'
+    isDark?: boolean
+    alpha?: number
+  }
+): VideoShaderLayer
+
+export function createChromaCutoutRig(T: typeof THREE, opts?: Partial<ModelPalette> & { chromaUrl?: string }): ModelRig;

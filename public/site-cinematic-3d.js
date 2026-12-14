@@ -377,15 +377,27 @@
 
         var MODELS = window.SKR_MODELS;
         if (!MODELS || !MODELS.createModelRig) throw new Error("SKR_MODELS ausente");
-        var rig = MODELS.createModelRig(THREE, {
-          mode: root.getAttribute("data-scene") || "helmet",
-          accent: P.accent,
-          accentDeep: P.accentDeep,
-          initials: P.initials,
-          name: P.name,
-          segment: P.segment,
-          serifFont: P.serifFont,
-        });
+        var chromaUrl = root.getAttribute("data-chroma-video") || "";
+        var rig = (chromaUrl && MODELS.createChromaCutoutRig)
+          ? MODELS.createChromaCutoutRig(THREE, {
+              chromaUrl: chromaUrl,
+              mode: root.getAttribute("data-scene") || "helmet",
+              accent: P.accent,
+              accentDeep: P.accentDeep,
+              initials: P.initials,
+              name: P.name,
+              segment: P.segment,
+              serifFont: P.serifFont,
+            })
+          : MODELS.createModelRig(THREE, {
+              mode: root.getAttribute("data-scene") || "helmet",
+              accent: P.accent,
+              accentDeep: P.accentDeep,
+              initials: P.initials,
+              name: P.name,
+              segment: P.segment,
+              serifFont: P.serifFont,
+            });
         var inner = rig.inner, norm = rig.norm, pivot = rig.pivot;
         scene.add(pivot);
         var setGlass = rig.setGlass;
@@ -396,6 +408,24 @@
         // fundo GLSL "aurora líquida" (skill shader-glsl), desenhado só dentro da zona 3D
         var aurora = MODELS.createAuroraLayer ? MODELS.createAuroraLayer(THREE, P) : null;
         if (aurora) root.classList.add("has-aurora");
+        // camada GLSL Awwwards Video-Texture Shader (Meraia / Ethiack / False Saint / Lando)
+        var heroVideoEl = root.querySelector("[data-hero-video]");
+        var heroPosterEl = root.querySelector("[data-hero-poster]");
+        if (heroVideoEl && heroVideoEl.play) heroVideoEl.play().catch(function () {});
+        root.querySelectorAll("video").forEach(function (v) { if (v.play) v.play().catch(function () {}); });
+        var shaderMode = root.getAttribute("data-shader-mode") || "lando";
+        var videoShader = MODELS.createVideoShaderLayer && (heroVideoEl || heroPosterEl)
+          ? MODELS.createVideoShaderLayer(THREE, {
+              videoEl: heroVideoEl,
+              fallbackImgEl: heroPosterEl,
+              accent: P.accent,
+              bgColor: root.getAttribute("data-hero-theme") === "dark" ? P.dark : P.paper,
+              shaderMode: shaderMode,
+              isDark: root.getAttribute("data-hero-theme") === "dark",
+              alpha: 0.88,
+            })
+          : null;
+        if (videoShader) root.classList.add("has-video-gl");
         anchors.forEach(function (a) { a.box = a.el.closest(".skr-hero, .skr-stage-sticky, .skr-footer-card") || a.el; });
         renderer.autoClear = false;
 
@@ -423,7 +453,7 @@
         var active = null, prevState = null, blendT = 0, blendStart = 0, shown = false;
         var cur = { x: 0, y: 0, s: 1 };
         var rot = { x: 0, y: rig.baseRotY };
-        var previousFrame = performance.now(), elapsed = 0;
+        var previousFrame = performance.now(), elapsed = 0, lastScrollY = window.scrollY || 0, scrollVel = 0;
         var spin = 0, zoneTheme = "";
         // amortecimento independente do FPS: 1 - exp(-lambda * dt)
         function damp(lambda, dt) { return 1 - Math.exp(-lambda * dt); }
@@ -434,6 +464,9 @@
           var dt = Math.min(0.05, (now - previousFrame) / 1000);
           previousFrame = now;
           elapsed += dt;
+          var curSY = window.scrollY || 0;
+          scrollVel += (((curSY - lastScrollY) / Math.max(1, window.innerHeight)) * 3.5 - scrollVel) * (1 - Math.exp(-8 * dt));
+          lastScrollY = curSY;
           var t = reduced ? 0 : elapsed;
           var vw = window.innerWidth, vh = window.innerHeight;
 
@@ -480,6 +513,7 @@
             setGlass(zoneTheme);
             if (dust) dust.setTheme(zoneTheme);
             if (aurora) aurora.setTheme(zoneTheme);
+            if (videoShader) videoShader.setTheme(zoneTheme === "dark", zoneTheme === "dark" ? P.dark : P.paper);
           }
           blendT = Math.min(1, (nowMs - blendStart) / 900);
           var e = easeInOut(blendT);
@@ -534,7 +568,15 @@
           pivot.position.set(cur.x, cur.y + bob - (1 - introS) * cur.s * 0.6, 0);
           pivot.scale.setScalar(Math.max(0.0001, cur.s * (1 + S.pulse * 0.06) * (0.6 + 0.4 * introS)));
           pivot.visible = stage3d.k > 0.002;
-          norm.rotation.set(rot.x, rot.y - (1 - introS) * 2.4, 0);
+          if (rig.isChroma) {
+            norm.rotation.set(
+              Math.max(-0.26, Math.min(0.26, rot.x * 0.45)),
+              Math.sin(rot.y * 0.65) * 0.30 - (1 - introS) * 0.45,
+              0
+            );
+          } else {
+            norm.rotation.set(rot.x, rot.y - (1 - introS) * 2.4, 0);
+          }
 
           rig.tick(t, { zone: best.name, p: zp, pulse: S.pulse });
           if (dust) {
@@ -548,14 +590,23 @@
           rim.intensity = best.theme === "dark" ? 46 : 22;
           fill.intensity = best.theme === "dark" ? 16 : 8;
 
-          // 1) limpa; 2) aurora só dentro da zona; 3) modelo + partículas recortados na zona
+          // 1) limpa; 2) video GLSL shader (Hero/Stage); 3) aurora só dentro da zona; 4) modelo + partículas recortados na zona
           renderer.setScissorTest(false);
           renderer.setViewport(0, 0, vw, vh);
           renderer.clear();
           var zr = best.box.getBoundingClientRect();
+          if (videoShader && (best.name === "hero" || best.name === "stage")) {
+            videoShader.uniforms.uTime.value = reduced ? 0 : t;
+            videoShader.uniforms.uZoom.value = best.name === "stage" ? 1.08 + zp * 0.14 : 1.03 + zp * 0.1;
+            videoShader.uniforms.uAlpha.value = best.name === "stage" ? 0.30 : zoneTheme === "dark" ? 0.36 : 0.16;
+            videoShader.render(renderer, zr, vw, vh, (S.mx * 0.5 + 0.5) * vw, (S.my * 0.5 + 0.5) * vh, dt, scrollVel);
+          }
           if (aurora) {
             aurora.uniforms.uTime.value = reduced ? 0 : t;
             aurora.uniforms.uProgress.value = zp;
+            if (videoShader && (best.name === "hero" || best.name === "stage")) {
+              aurora.uniforms.uAlpha.value = best.theme === "dark" ? 0.50 : 0.72;
+            }
             // no palco o texto fica por baixo do canvas: a aurora ocupa só a faixa do modelo
             var ar = zr;
             if (best.name === "stage" && vw > 980) {
@@ -850,6 +901,43 @@
         if (lbl.indexOf(full.slice(0, 3)) === 0) row.classList.add("is-today");
       });
     })();
+
+    /* ---------- cursor magnético Awwwards ---------- */
+    var cursor = root.querySelector("[data-cursor]");
+    if (cursor && !coarse && !reduced && window.matchMedia("(hover: hover)").matches) {
+      var cursorLbl = cursor.querySelector("span");
+      var cxT = -100, cyT = -100, cxC = -100, cyC = -100;
+      window.addEventListener("pointermove", function (e) {
+        cxT = e.clientX;
+        cyT = e.clientY;
+        cursor.style.opacity = "1";
+      }, { passive: true });
+      root.addEventListener("pointerover", function (e) {
+        var el = e.target && e.target.closest && e.target.closest("[data-3d-drag], [data-lightbox-img], [data-bk-open], .skr-pill, .skr-svc-btn, .skr-track-card");
+        if (!el) {
+          cursor.classList.remove("is-hot");
+          if (cursorLbl) cursorLbl.textContent = "";
+          return;
+        }
+        cursor.classList.add("is-hot");
+        if (cursorLbl) {
+          cursorLbl.textContent = el.hasAttribute("data-3d-drag")
+            ? "3D ↻"
+            : el.hasAttribute("data-lightbox-img")
+              ? "VER"
+              : el.hasAttribute("data-bk-open") || el.classList.contains("skr-pill")
+                ? "CHAT"
+                : "↗";
+        }
+      });
+      var tickCursor = function () {
+        cxC += (cxT - cxC) * 0.18;
+        cyC += (cyT - cyC) * 0.18;
+        cursor.style.transform = "translate3d(" + (cxC - 9).toFixed(1) + "px," + (cyC - 9).toFixed(1) + "px,0)";
+        requestAnimationFrame(tickCursor);
+      };
+      requestAnimationFrame(tickCursor);
+    }
 
     /* ---------- menu ---------- */
     var menu = document.getElementById("skr-menu-overlay");

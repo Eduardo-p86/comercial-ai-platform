@@ -86,12 +86,15 @@ import {
   LineLoop,
   Raycaster,
   ShaderMaterial,
-  Camera
+  Camera,
+  Texture,
+  VideoTexture,
+  LinearFilter
 } from 'three';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 import Lenis from 'lenis';
-import { createModelRig, createAuroraLayer, createParticleField } from '../lib/site-3d-models.js';
+import { createModelRig, createChromaCutoutRig, createAuroraLayer, createParticleField, createVideoShaderLayer } from '../lib/site-3d-models.js';
 
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
@@ -172,6 +175,9 @@ const THREE_EXPORT = {
   Raycaster,
   ShaderMaterial,
   Camera,
+  Texture,
+  VideoTexture,
+  LinearFilter,
   RoomEnvironment,
   RoundedBoxGeometry
 };
@@ -181,7 +187,7 @@ if (typeof window !== 'undefined') {
   window.gsap = gsap;
   window.ScrollTrigger = ScrollTrigger;
   window.Lenis = Lenis;
-  window.SKR_MODELS = { createModelRig, createAuroraLayer, createParticleField };
+  window.SKR_MODELS = { createModelRig, createChromaCutoutRig, createAuroraLayer, createParticleField, createVideoShaderLayer };
   window.SKR_VENDOR = { THREE: THREE_EXPORT, gsap, ScrollTrigger, Lenis };
 }
 `

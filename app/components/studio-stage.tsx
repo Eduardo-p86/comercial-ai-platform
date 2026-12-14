@@ -5,7 +5,8 @@ import * as THREE from 'three'
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js'
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js'
 import type { SiteTemplateMeta } from '@/lib/site-templates'
-import { createAuroraLayer, createModelRig, createParticleField } from '@/lib/site-3d-models'
+import { createAuroraLayer, createChromaCutoutRig, createModelRig, createParticleField } from '@/lib/site-3d-models'
+import { getChromaVideoUrl } from '@/lib/site-chroma'
 const THREE_WITH_EXTRAS = { ...THREE, RoundedBoxGeometry }
 function initialsOf(label: string): string {
   const words = label.split(/\s+/).filter(w => /[a-zà-ÿ]/i.test(w) && !/^3d$/i.test(w))
@@ -72,8 +73,9 @@ export default function StudioStage({activeMeta}:{activeMeta:SiteTemplateMeta}) 
     fill.position.set(4, -3, 4)
     scene.add(fill)
 
-    // mesmos modelos dos sites gerados (lib/site-3d-models.js)
-    const rig = createModelRig(THREE_WITH_EXTRAS, {
+    // mesmos modelos dos sites gerados (lib/site-3d-models.js), usando recorte chroma key 3D quando disponível
+    const chromaUrl = getChromaVideoUrl(activeMeta.sceneMode)
+    const rigOpts = {
       mode: activeMeta.sceneMode,
       accent: L.accent,
       accentDeep: L.accentDeep,
@@ -81,7 +83,10 @@ export default function StudioStage({activeMeta}:{activeMeta:SiteTemplateMeta}) 
       name: activeMeta.shortLabel.replace(/\s*3D$/i, ''),
       segment: activeMeta.segment,
       serifFont: activeMeta.type.serif,
-    })
+    }
+    const rig = chromaUrl
+      ? createChromaCutoutRig(THREE_WITH_EXTRAS, { ...rigOpts, chromaUrl })
+      : createModelRig(THREE_WITH_EXTRAS, rigOpts)
     rig.setGlass('dark')
     scene.add(rig.pivot)
     // poeira na GPU + fundo GLSL (skills particle-system e shader-glsl)
@@ -164,8 +169,12 @@ export default function StudioStage({activeMeta}:{activeMeta:SiteTemplateMeta}) 
       const radius = Math.min(worldH, worldW) * 0.42 * rig.fit
       rig.pivot.position.set(0, Math.sin(t * 1.1) * 0.035 * radius, 0)
       rig.pivot.scale.setScalar(radius)
-      const ty = rig.baseRotY + t * 0.35 + smx * 0.5 + dragY
-      const tx = rig.baseRotX + Math.sin(t * 0.5) * 0.1 + smy * 0.2 + dragX
+      const ty = rig.isChroma
+        ? rig.baseRotY + Math.sin(t * 0.65) * 0.16 + Math.max(-0.34, Math.min(0.34, smx * 0.28 + Math.sin(dragY * 0.85) * 0.28))
+        : rig.baseRotY + t * 0.35 + smx * 0.5 + dragY
+      const tx = rig.isChroma
+        ? rig.baseRotX + Math.sin(t * 0.45) * 0.05 + Math.max(-0.22, Math.min(0.22, smy * 0.18 + Math.sin(dragX * 0.85) * 0.18))
+        : rig.baseRotX + Math.sin(t * 0.5) * 0.1 + smy * 0.2 + dragX
       rotY += (ty - rotY) * 0.08
       rotX += (tx - rotX) * 0.08
       rig.norm.rotation.set(rotX, rotY, 0)

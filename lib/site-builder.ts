@@ -1,5 +1,6 @@
 import { cleanDesign, experiences, whatsappDigits, type SiteDesign } from './site-commerce'
 import { commercialSection, renderPremium } from './site-premium'
+import { resolveSceneMedia, type SceneMediaSpec } from './site-videos'
 import fs from 'fs'
 import path from 'path'
 import type { SiteReview } from './site-enrichment'
@@ -360,9 +361,13 @@ export function buildFallbackSiteCopy(input: SiteBuildInput): SiteCopy {
     },
   }
 
+  const fallbackWords = experiences[templateId].title.trim().split(/\s+/)
   const preset = bySegment[templateId] || {
-    prefix: experiences[templateId].title, em: '', aboutTitle: meta.editorialChapters[0],
-    svcPrefix: experiences[templateId].menu, svcEm: '',
+    prefix: fallbackWords.slice(0, -1).join(' ') || experiences[templateId].title,
+    em: fallbackWords.length > 1 ? fallbackWords[fallbackWords.length - 1] : meta.editorialChapters[0],
+    aboutTitle: meta.editorialChapters[0],
+    svcPrefix: experiences[templateId].menu,
+    svcEm: 'sob medida',
     services: experiences[templateId].offers.map(o => ({ name: o.name, category: o.category, desc: o.description })),
   }
 
@@ -428,6 +433,7 @@ interface RenderContext {
   parsedHours: { hrs: Record<string, [string, string][] | null>; hl: [string, string][] }
   reviews: SiteReview[]
   slug: string
+  media: SceneMediaSpec
 }
 
 function buildPhotoPool(input: SiteBuildInput, meta: SiteTemplateMeta): string[] {
@@ -591,11 +597,15 @@ function renderMenu(ctx: RenderContext, chapters: ChapterRef[]): string {
 /* ---------- Hero (zona 3D) ---------- */
 
 function renderHero(ctx: RenderContext): string {
-  const { input, copy, meta, rating, reviewCount, cityShort } = ctx
+  const { input, copy, meta, rating, reviewCount, cityShort, media } = ctx
   const theme = meta.lando.heroTheme
   const [g1, g2] = splitName(input.leadName)
+  const posterUrl = photoAt(ctx, 0)
   return `
   <section class="skr-hero ${theme === 'dark' ? 'skr-dark' : 'skr-paper'}" id="ch-hero" data-chapter data-nav-theme="${theme}">
+    <video class="skr-hero-video" data-hero-video src="${escapeHtml(media.videoUrl)}" poster="${escapeHtml(posterUrl)}" autoplay loop muted playsinline preload="auto" aria-hidden="true"></video>
+    ${posterUrl ? `<img class="skr-hero-poster" data-hero-poster src="${escapeHtml(posterUrl)}" alt="" aria-hidden="true" referrerpolicy="no-referrer"/>` : ''}
+    <div class="skr-hero-scrim" aria-hidden="true"></div>
     ${topoSvg(7)}
     <div class="skr-hero-glow" aria-hidden="true"></div>
     <div class="skr-hero-giant" aria-hidden="true" data-fit-group>
@@ -631,7 +641,7 @@ function renderHero(ctx: RenderContext): string {
 /* ---------- Manifesto (linhas deslizantes + assinatura) ---------- */
 
 function renderManifesto(ctx: RenderContext, num: string, theme: SectionTheme): string {
-  const { copy, meta, input, rating, reviewCount, cityShort } = ctx
+  const { copy, meta, input, rating, reviewCount, cityShort, media } = ctx
   const words = meta.marqueeWords
   const line = (offset: number, serifEvery: number) =>
     Array.from({ length: 6 }, (_, k) => {
@@ -647,7 +657,7 @@ function renderManifesto(ctx: RenderContext, num: string, theme: SectionTheme): 
         <div class="ln" data-slide="1">${line(2, 3)}</div>
         <div class="ln" data-slide="-0.7">${line(4, 2)}</div>
       </div>
-      <figure class="skr-slide-photo" style="margin:0">${imgTag(photoAt(ctx, 1), input.leadName, ' data-cam-img')}</figure>
+      <figure class="skr-slide-photo" style="margin:0"><video class="skr-slide-video" src="${escapeHtml(media.secondaryVideoUrl)}" poster="${escapeHtml(photoAt(ctx, 1))}" autoplay loop muted playsinline preload="auto" data-cam-img></video></figure>
       <div class="skr-signature" data-signature>${signatureSvg(input.leadName)}</div>
     </div>
     <div class="skr-wrap">
@@ -685,10 +695,14 @@ function renderCollage(ctx: RenderContext, num: string, theme: SectionTheme): st
   const figs = captions
     .map((cap, i) => {
       const src = photoAt(ctx, i + 2)
+      const isCenterVideo = i === 2 && ctx.media?.videoUrl
+      const innerMedia = isCenterVideo
+        ? `<video src="${escapeHtml(ctx.media.videoUrl)}" poster="${escapeHtml(src)}" autoplay loop muted playsinline preload="auto"></video>`
+        : imgTag(src, `${input.leadName} — ${cap}`)
       return `
       <figure class="skr-collage-fig c${i + 1}" data-speed="${speeds[i]}">
-        <figcaption>0${i + 1} · ${escapeHtml(cap)}</figcaption>
-        <button type="button" data-lightbox-img="${escapeHtml(src)}" data-lightbox-cap="${escapeHtml(input.leadName)} · ${escapeHtml(cap)}" aria-label="Ampliar foto ${i + 1}">${imgTag(src, `${input.leadName} — ${cap}`)}</button>
+        <figcaption>0${i + 1} · ${escapeHtml(cap)}${isCenterVideo ? ' · VÍDEO' : ''}</figcaption>
+        <button type="button" data-lightbox-img="${escapeHtml(src)}" data-lightbox-cap="${escapeHtml(input.leadName)} · ${escapeHtml(cap)}" aria-label="Ampliar foto ${i + 1}">${innerMedia}</button>
       </figure>`
     })
     .join('')
@@ -963,7 +977,7 @@ function renderFooter(ctx: RenderContext, chapters: ChapterRef[]): string {
 
 type SectionKey = 'manifesto' | 'collage' | 'split' | 'stage' | 'services' | 'team' | 'reviews' | 'conversa'
 
-const SECTION_ORDER: Partial<Record<SiteTemplateId, SectionKey[]>> = {
+const SECTION_ORDER: Record<SiteTemplateId, SectionKey[]> = {
   'cyber-neon-3d': ['manifesto', 'collage', 'split', 'stage', 'services', 'team', 'reviews', 'conversa'],
   'barber-noir-3d': ['manifesto', 'services', 'collage', 'stage', 'split', 'team', 'reviews', 'conversa'],
   'atelier-glass-3d': ['manifesto', 'collage', 'services', 'stage', 'split', 'team', 'reviews', 'conversa'],
@@ -971,6 +985,19 @@ const SECTION_ORDER: Partial<Record<SiteTemplateId, SectionKey[]>> = {
   'loja-vitrine-3d': ['manifesto', 'services', 'collage', 'stage', 'split', 'team', 'reviews', 'conversa'],
   'clinic-precision-3d': ['manifesto', 'stage', 'services', 'split', 'collage', 'team', 'reviews', 'conversa'],
   'negocio-local-3d': ['manifesto', 'services', 'collage', 'stage', 'split', 'team', 'reviews', 'conversa'],
+  'sorvete-orbit-3d': ['manifesto', 'stage', 'services', 'collage', 'split', 'team', 'reviews', 'conversa'],
+  'burger-stack-3d': ['manifesto', 'collage', 'stage', 'services', 'split', 'team', 'reviews', 'conversa'],
+  'cafe-ritual-3d': ['manifesto', 'services', 'split', 'collage', 'stage', 'team', 'reviews', 'conversa'],
+  'pizza-forge-3d': ['manifesto', 'stage', 'collage', 'services', 'split', 'team', 'reviews', 'conversa'],
+  'nail-chrome-3d': ['manifesto', 'collage', 'services', 'stage', 'split', 'team', 'reviews', 'conversa'],
+  'tattoo-ink-3d': ['manifesto', 'services', 'stage', 'collage', 'split', 'team', 'reviews', 'conversa'],
+  'pet-club-3d': ['manifesto', 'collage', 'split', 'stage', 'services', 'team', 'reviews', 'conversa'],
+  'gym-pulse-3d': ['manifesto', 'stage', 'services', 'split', 'collage', 'team', 'reviews', 'conversa'],
+  'tech-future-3d': ['manifesto', 'collage', 'stage', 'services', 'split', 'team', 'reviews', 'conversa'],
+  'jewelry-vault-3d': ['manifesto', 'stage', 'collage', 'split', 'services', 'team', 'reviews', 'conversa'],
+  'realty-portal-3d': ['manifesto', 'services', 'collage', 'split', 'stage', 'team', 'reviews', 'conversa'],
+  'photo-frame-3d': ['manifesto', 'collage', 'stage', 'split', 'services', 'team', 'reviews', 'conversa'],
+  'agency-grid-3d': ['manifesto', 'stage', 'collage', 'services', 'split', 'team', 'reviews', 'conversa'],
 }
 
 const SECTION_LABEL: Record<SectionKey, (ctx: RenderContext) => string> = {
@@ -1032,6 +1059,7 @@ function renderEditorialArchitecture(ctx: RenderContext, templateId: SiteTemplat
 
   return `
   ${renderLoader(ctx)}
+  <div class="skr-cursor" data-cursor aria-hidden="true"><span></span></div>
   <canvas id="skr-webgl-stage" aria-hidden="true"></canvas>
   ${renderNav(ctx)}
   ${renderMenu(ctx, menuChapters)}
@@ -1100,6 +1128,7 @@ export function buildSiteHtml(input: SiteBuildInput, rawCopy: Partial<SiteCopy>)
       .replace(/[^a-z0-9]+/g, '-')
       .replace(/^-+|-+$/g, '')
 
+  const media = resolveSceneMedia(meta.sceneMode)
   const ctx: RenderContext = {
     input,
     segmentLabel: segmentLabelFor(input.leadCategory, meta),
@@ -1118,6 +1147,7 @@ export function buildSiteHtml(input: SiteBuildInput, rawCopy: Partial<SiteCopy>)
     parsedHours,
     reviews,
     slug,
+    media,
   }
 
   const preset = experiences[templateId]
@@ -1132,7 +1162,7 @@ export function buildSiteHtml(input: SiteBuildInput, rawCopy: Partial<SiteCopy>)
   const campaignFile=path.join(process.cwd(),'public','campaign-photos',meta.sceneMode+'.webp')
   const campaignPhoto = design.photo || input.leadPhotoUrl || (fs.existsSync(campaignFile) ? 'data:image/webp;base64,'+fs.readFileSync(campaignFile).toString('base64') : material)
   const bodyContent = legacy ? renderEditorialArchitecture(ctx, templateId) : renderPremium({
-    name:input.leadName, city:input.leadCity, meta, experience, offers, demo, photos, poster, material, campaignPhoto, personalAccent:design.accent, customTitle:!!design.headline || copy.heroTitlePrefix !== fallback.heroTitlePrefix, customIntro:!!design.introduction || copy.heroDesc !== fallback.heroDesc, team:design.team, address:input.leadAddress, hours:input.leadOpeningHours, maps:input.leadMapsUrl, instagram:input.leadInstagramUrl, reviews,
+    name:input.leadName, city:input.leadCity, meta, experience, offers, demo, photos, poster, material, campaignPhoto, videoUrl:media.videoUrl, secondaryVideoUrl:media.secondaryVideoUrl, shaderMode:media.shaderMode, personalAccent:design.accent, customTitle:!!design.headline || copy.heroTitlePrefix !== fallback.heroTitlePrefix, customIntro:!!design.introduction || copy.heroDesc !== fallback.heroDesc, team:design.team, address:input.leadAddress, hours:input.leadOpeningHours, maps:input.leadMapsUrl, instagram:input.leadInstagramUrl, reviews,
     title:design.headline || (copy.heroTitlePrefix !== fallback.heroTitlePrefix ? [copy.heroTitlePrefix,copy.heroTitleEm].filter(Boolean).join(' ') : experience.title),
     intro:design.introduction || (copy.heroDesc !== fallback.heroDesc ? copy.heroDesc : meta.editorialChapters.slice(1).join(' · ')),
   })
@@ -1171,7 +1201,7 @@ export function buildSiteHtml(input: SiteBuildInput, rawCopy: Partial<SiteCopy>)
   }
   const T = { ...meta.type }
   if (design.font) { const font = { serif:'Georgia, serif', sans:'Arial, sans-serif', mono:'ui-monospace, monospace', original:T.sans }[design.font]; T.sans = font; T.serif = font }
-  const commerceCfg = { poster, offers, wa:demo ? '' : waDigits, demo, name:input.leadName, action:experience.action, scene:meta.sceneMode, segment:meta.segment, accent:L.accent, accentDeep:L.accentDeep }
+  const commerceCfg = { poster, offers, wa:demo ? '' : waDigits, demo, name:input.leadName, action:experience.action, scene:meta.sceneMode, segment:meta.segment, accent:L.accent, accentDeep:L.accentDeep, shaderMode:media.shaderMode, videoUrl:media.videoUrl }
   const pageBg = L.heroTheme === 'dark' ? L.dark : L.paper
   const tokenInlineCss =
     `.skr-exp[data-template="${templateId}"]{` +
@@ -1206,7 +1236,7 @@ ${tokenInlineCss}
 </style>
 </head>
 <body>
-<div class="skr-exp" data-template="${escapeHtml(templateId)}" data-scene="${escapeHtml(meta.sceneMode)}" data-hero-theme="${L.heroTheme}" data-light="${L.heroTheme === 'paper' ? 'true' : 'false'}">
+<div class="skr-exp" data-template="${escapeHtml(templateId)}" data-scene="${escapeHtml(meta.sceneMode)}" data-shader-mode="${escapeHtml(media.shaderMode)}" data-hero-theme="${L.heroTheme}" data-light="${L.heroTheme === 'paper' ? 'true' : 'false'}"${media.chromaVideoUrl ? ` data-chroma-video="${escapeHtml(media.chromaVideoUrl)}"` : ''}>
   <script type="application/ld+json">${safeJsonScript(ldJson)}</script>
   ${demo ? '<p class="pk-demo">Demonstração · marca, ofertas e valores ilustrativos</p>' : ''}
   ${bodyContent}

@@ -164,6 +164,136 @@ const DEMO_BUSINESSES: Partial<Record<SiteTemplateId, SiteBuildInput>> = {
       { rating: 5, date: 'Há 3 semanas', authorName: 'Renata Lopes', text: 'Preço justo e atendimento rápido, sem precisar ligar.' },
     ],
   },
+  'sorvete-orbit-3d': {
+    slug: 'demo-sorvete-orbit-3d', template: 'sorvete-orbit-3d', leadName: 'Órbita Gelateria',
+    leadCategory: 'Sorveteria & Açaíteria', leadCity: 'São Paulo, SP', leadAddress: 'Rua Haddock Lobo, 1040 · Jardins, São Paulo',
+    leadRating: 4.9, leadReviewCount: 530,
+    leadReviews: [
+      { rating: 5, date: 'Há 1 dia', authorName: 'Beatriz Nogueira', text: 'Pistache absurdamente cremoso e atendimento rápido direto pelo pedido online.' },
+      { rating: 5, date: 'Há 5 dias', authorName: 'Felipe Duarte', text: 'Visual incrível e copo montado exatamente com as caldas que escolhi.' },
+      { rating: 5, date: 'Há 2 semanas', authorName: 'Clara Vianna', text: 'Virou parada obrigatória toda sexta à noite.' },
+    ],
+  },
+  'burger-stack-3d': {
+    slug: 'demo-burger-stack-3d', template: 'burger-stack-3d', leadName: 'Brasa Smash',
+    leadCategory: 'Hamburgueria', leadCity: 'São Paulo, SP', leadAddress: 'Rua Guaicuí, 380 · Pinheiros, São Paulo',
+    leadRating: 4.9, leadReviewCount: 742,
+    leadReviews: [
+      { rating: 5, date: 'Há 2 dias', authorName: 'Lucas Andrade', text: 'Smash crocante na borda, queijo derretido no ponto e entrega super rápida.' },
+      { rating: 5, date: 'Há 1 semana', authorName: 'Thiago Martins', text: 'Montei meu combo com adicionais direto na página sem perder tempo ligando.' },
+      { rating: 5, date: 'Há 2 semanas', authorName: 'Camila Prado', text: 'Melhor burger da região, cheddar real e pão brioche tostado.' },
+    ],
+  },
+  'cafe-ritual-3d': {
+    slug: 'demo-cafe-ritual-3d', template: 'cafe-ritual-3d', leadName: 'Ritual Café',
+    leadCategory: 'Cafeteria & Doceria', leadCity: 'São Paulo, SP', leadAddress: 'Alameda Tietê, 512 · Cerqueira César, São Paulo',
+    leadRating: 4.9, leadReviewCount: 410,
+    leadReviews: [
+      { rating: 5, date: 'Há 3 dias', authorName: 'Ana Luísa', text: 'Espresso equilibrado e tortas artesanais ainda quentinhas.' },
+      { rating: 5, date: 'Há 1 semana', authorName: 'Rafael Campos', text: 'Ambiente perfeito para trabalhar ou encomendar caixas de doces direto pelo chat.' },
+      { rating: 5, date: 'Há 3 semanas', authorName: 'Marina Neves', text: 'Atendimento gentil e preparo cuidadoso em cada xícara.' },
+    ],
+  },
+  'pizza-forge-3d': {
+    slug: 'demo-pizza-forge-3d', template: 'pizza-forge-3d', leadName: 'Forno Vivo Pizzaria',
+    leadCategory: 'Pizzaria', leadCity: 'São Paulo, SP', leadAddress: 'Rua Mourato Coelho, 990 · Vila Madalena, São Paulo',
+    leadRating: 4.9, leadReviewCount: 685,
+    leadReviews: [
+      { rating: 5, date: 'Há 1 dia', authorName: 'Bruno Lacerda', text: 'Massa de fermentação longa leve demais e borda aerada impecável.' },
+      { rating: 5, date: 'Há 6 dias', authorName: 'Daniela Reis', text: 'Personalizei metade/metade e borda direto no site e confirmaram na hora.' },
+      { rating: 5, date: 'Há 2 semanas', authorName: 'Vitor Hugo', text: 'Ingredientes frescos e burrata espetacular.' },
+    ],
+  },
+  'nail-chrome-3d': {
+    slug: 'demo-nail-chrome-3d', template: 'nail-chrome-3d', leadName: 'Ateliê Croma',
+    leadCategory: 'Nail designer & Spa', leadCity: 'São Paulo, SP', leadAddress: 'Rua Joaquim Antunes, 720 · Pinheiros, São Paulo',
+    leadRating: 5.0, leadReviewCount: 318,
+    leadReviews: [
+      { rating: 5, date: 'Há 2 dias', authorName: 'isabella Faria', text: 'Esmaltação em gel com acabamento espelhado impecável e duração de três semanas.' },
+      { rating: 5, date: 'Há 1 semana', authorName: 'Leticia Gomes', text: 'Escolhi a referência e marquei o horário na conversa sem complicação.' },
+      { rating: 5, date: 'Há 2 semanas', authorName: 'Giovanna Mello', text: 'Ambiente lindo, esterilização rigorosa e equipe detalhista.' },
+    ],
+  },
+  'tattoo-ink-3d': {
+    slug: 'demo-tattoo-ink-3d', template: 'tattoo-ink-3d', leadName: 'Tinta Estúdio',
+    leadCategory: 'Estúdio de tatuagem', leadCity: 'São Paulo, SP', leadAddress: 'Rua Augusta, 1840 · Consolação, São Paulo',
+    leadRating: 4.9, leadReviewCount: 452,
+    leadReviews: [
+      { rating: 5, date: 'Há 2 dias', authorName: 'Cauã Teixeira', text: 'Traço fino cirúrgico e atendimento direto desde o primeiro briefing.' },
+      { rating: 5, date: 'Há 1 semana', authorName: 'Bianca Rocha', text: 'Estúdio com estética absurda e profissionais super atenciosos.' },
+      { rating: 5, date: 'Há 3 semanas', authorName: 'Matheus Braga', text: 'Orçamento transparente e cicatrização perfeita.' },
+    ],
+  },
+  'pet-club-3d': {
+    slug: 'demo-pet-club-3d', template: 'pet-club-3d', leadName: 'Clube do Pet',
+    leadCategory: 'Pet shop & Veterinária', leadCity: 'São Paulo, SP', leadAddress: 'Av. Pompéia, 1450 · Perdizes, São Paulo',
+    leadRating: 4.9, leadReviewCount: 394,
+    leadReviews: [
+      { rating: 5, date: 'Há 3 dias', authorName: 'Paula Silveira', text: 'Meu golden ama ir tomar banho lá. Atendimento atencioso do início ao fim.' },
+      { rating: 5, date: 'Há 1 semana', authorName: 'Eduardo Vasques', text: 'Agendei consulta e banho na mesma conversa sem ligar.' },
+      { rating: 5, date: 'Há 2 semanas', authorName: 'Luciana Paiva', text: 'Produtos selecionados e equipe veterinária de confiança.' },
+    ],
+  },
+  'gym-pulse-3d': {
+    slug: 'demo-gym-pulse-3d', template: 'gym-pulse-3d', leadName: 'Pulse Treinamento',
+    leadCategory: 'Academia & Performance', leadCity: 'São Paulo, SP', leadAddress: 'Rua Funchal, 580 · Vila Olímpia, São Paulo',
+    leadRating: 4.9, leadReviewCount: 488,
+    leadReviews: [
+      { rating: 5, date: 'Há 1 dia', authorName: 'Rodrigo Bastos', text: 'Equipamentos de ponta e acompanhamento real de performance.' },
+      { rating: 5, date: 'Há 5 dias', authorName: 'Carla Moreira', text: 'Marquei aula experimental pelo site e me apaixonei pela metodologia.' },
+      { rating: 5, date: 'Há 2 semanas', authorName: 'Vinícius Lima', text: 'Treinos dinâmicos e zero superlotação.' },
+    ],
+  },
+  'tech-future-3d': {
+    slug: 'demo-tech-future-3d', template: 'tech-future-3d', leadName: 'Frequência Lab',
+    leadCategory: 'Loja de eletrônicos', leadCity: 'São Paulo, SP', leadAddress: 'Rua Bela Cintra, 1300 · Jardins, São Paulo',
+    leadRating: 4.8, leadReviewCount: 315,
+    leadReviews: [
+      { rating: 5, date: 'Há 2 dias', authorName: 'Gabriel Porto', text: 'Consultei disponibilidade do headphone e retirei no mesmo dia na loja.' },
+      { rating: 5, date: 'Há 1 semana', authorName: 'Andréia Nunes', text: 'Atendimento técnico que realmente entende do produto.' },
+      { rating: 5, date: 'Há 3 semanas', authorName: 'Igor Tavares', text: 'Garantia nacional e curadoria impecável.' },
+    ],
+  },
+  'jewelry-vault-3d': {
+    slug: 'demo-jewelry-vault-3d', template: 'jewelry-vault-3d', leadName: 'Maison Aura',
+    leadCategory: 'Joalheria & Ótica', leadCity: 'São Paulo, SP', leadAddress: 'Rua Haddock Lobo, 1620 · Jardins, São Paulo',
+    leadRating: 5.0, leadReviewCount: 289,
+    leadReviews: [
+      { rating: 5, date: 'Há 3 dias', authorName: 'Helena Peixoto', text: 'Atendimento privado discreto e peças com lapidação deslumbrante.' },
+      { rating: 5, date: 'Há 1 semana', authorName: 'Marcelo Queiroz', text: 'Escolhemos a aliança com consultoria direta na conversa, tudo perfeito.' },
+      { rating: 5, date: 'Há 2 semanas', authorName: 'Luiza Barreto', text: 'Certificação completa e acabamento artesanal raro.' },
+    ],
+  },
+  'realty-portal-3d': {
+    slug: 'demo-realty-portal-3d', template: 'realty-portal-3d', leadName: 'Pátio Imóveis',
+    leadCategory: 'Imobiliária', leadCity: 'São Paulo, SP', leadAddress: 'Av. Europa, 890 · Jardim Europa, São Paulo',
+    leadRating: 4.9, leadReviewCount: 264,
+    leadReviews: [
+      { rating: 5, date: 'Há 4 dias', authorName: 'Fernando Azevedo', text: 'Curadoria certeira de plantas e visita guiada organizada rápido pelo site.' },
+      { rating: 5, date: 'Há 2 semanas', authorName: 'Tatiana Borges', text: 'Sem perder tempo com imóveis fora do perfil. Experiência excelente.' },
+      { rating: 5, date: 'Há 3 semanas', authorName: 'Sérgio Mattos', text: 'Transparência total em documentação e negociação.' },
+    ],
+  },
+  'photo-frame-3d': {
+    slug: 'demo-photo-frame-3d', template: 'photo-frame-3d', leadName: 'Estúdio Quadro',
+    leadCategory: 'Fotografia & Eventos', leadCity: 'São Paulo, SP', leadAddress: 'Rua Aspicuelta, 410 · Vila Madalena, São Paulo',
+    leadRating: 5.0, leadReviewCount: 342,
+    leadReviews: [
+      { rating: 5, date: 'Há 2 dias', authorName: 'Natália Vieira', text: 'Direção natural e fotos com estética de cinema editorial.' },
+      { rating: 5, date: 'Há 1 semana', authorName: 'Guilherme Salles', text: 'Alinhamos todo o briefing do evento pelo WhatsApp de forma rápida e clara.' },
+      { rating: 5, date: 'Há 2 semanas', authorName: 'Amanda Cunha', text: 'Entrega pontual e tratamento de cor impecável.' },
+    ],
+  },
+  'agency-grid-3d': {
+    slug: 'demo-agency-grid-3d', template: 'agency-grid-3d', leadName: 'Forma Oficina',
+    leadCategory: 'Agência & Tecnologia', leadCity: 'São Paulo, SP', leadAddress: 'Av. Paulista, 2073 · Consolação, São Paulo',
+    leadRating: 4.9, leadReviewCount: 218,
+    leadReviews: [
+      { rating: 5, date: 'Há 3 dias', authorName: 'Ricardo Alvim', text: 'Elevamos nossa marca e lançamos nosso produto digital em tempo recorde.' },
+      { rating: 5, date: 'Há 1 semana', authorName: 'Juliana Siqueira', text: 'Diagnóstico direto ao ponto e design acima de qualquer padrão local.' },
+      { rating: 5, date: 'Há 3 semanas', authorName: 'Marcos Fonseca', text: 'Time sênior e entrega de engenharia impecável.' },
+    ],
+  },
 }
 
 export async function GET(req: NextRequest) {
