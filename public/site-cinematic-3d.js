@@ -378,29 +378,36 @@
         var MODELS = window.SKR_MODELS;
         if (!MODELS || !MODELS.createModelRig) throw new Error("SKR_MODELS ausente");
         var chromaUrl = root.getAttribute("data-chroma-video") || "";
+        var modelOpts = {
+          mode: root.getAttribute("data-scene") || "helmet",
+          accent: P.accent,
+          accentDeep: P.accentDeep,
+          initials: P.initials,
+          name: P.name,
+          segment: P.segment,
+          serifFont: P.serifFont,
+        };
         var rig = (chromaUrl && MODELS.createChromaCutoutRig)
-          ? MODELS.createChromaCutoutRig(THREE, {
-              chromaUrl: chromaUrl,
-              mode: root.getAttribute("data-scene") || "helmet",
-              accent: P.accent,
-              accentDeep: P.accentDeep,
-              initials: P.initials,
-              name: P.name,
-              segment: P.segment,
-              serifFont: P.serifFont,
-            })
-          : MODELS.createModelRig(THREE, {
-              mode: root.getAttribute("data-scene") || "helmet",
-              accent: P.accent,
-              accentDeep: P.accentDeep,
-              initials: P.initials,
-              name: P.name,
-              segment: P.segment,
-              serifFont: P.serifFont,
-            });
+          ? MODELS.createChromaCutoutRig(THREE, Object.assign({ chromaUrl: chromaUrl }, modelOpts))
+          : MODELS.createModelRig(THREE, modelOpts);
         var inner = rig.inner, norm = rig.norm, pivot = rig.pivot;
         scene.add(pivot);
         var setGlass = rig.setGlass;
+
+        // Fallback automático caso o vídeo chroma esteja offline (ex.: arquivo HTML baixado sem servidor)
+        if (rig.isChroma && rig.video) {
+          rig.video.addEventListener("error", function () {
+            if (!rig.isChroma) return;
+            scene.remove(pivot);
+            if (dust && dust.points) pivot.remove(dust.points);
+            rig.dispose();
+            rig = MODELS.createModelRig(THREE, modelOpts);
+            inner = rig.inner; norm = rig.norm; pivot = rig.pivot;
+            setGlass = rig.setGlass;
+            if (dust && dust.points) pivot.add(dust.points);
+            scene.add(pivot);
+          }, { once: true });
+        }
 
         // poeira luminosa na GPU (skill particle-system) presa ao modelo
         var dust = MODELS.createParticleField ? MODELS.createParticleField(THREE, P, coarse ? 260 : 620) : null;

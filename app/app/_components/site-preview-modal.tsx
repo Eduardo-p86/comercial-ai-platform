@@ -32,7 +32,9 @@ export default function SitePreviewModal({ title, html, filename = 'site-preview
   }
 
   function openInBlobTab() {
-    const blob = new Blob([html], { type: 'text/html;charset=utf-8' })
+    const baseTag = `<base href="${window.location.origin}/"/>`
+    const withBase = /<head>/i.test(html) ? html.replace(/<head>/i, `<head>${baseTag}`) : `${baseTag}${html}`
+    const blob = new Blob([withBase], { type: 'text/html;charset=utf-8' })
     const url = URL.createObjectURL(blob)
     window.open(url, '_blank', 'noopener')
   }
@@ -118,7 +120,7 @@ export default function SitePreviewModal({ title, html, filename = 'site-preview
           ref={iframeRef}
           srcDoc={html}
           title={`Prévia de ${title}`}
-          sandbox="allow-scripts allow-forms allow-popups allow-modals"
+          sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-modals"
           style={{
             width: viewport === 'mobile' ? 390 : '100%',
             height: '100%',

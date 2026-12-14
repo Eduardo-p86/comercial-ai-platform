@@ -98,6 +98,56 @@ function sanitizeSlug(slug: string): string {
   return clean || `site-${Date.now()}`
 }
 
+interface DeployMediaAsset {
+  file: string
+  buf: Buffer
+  sha1: string
+  size: number
+}
+
+const uploadedVercelShas = new Set<string>()
+
+function extractLocalMediaAssets(html: string): DeployMediaAsset[] {
+  const matches = html.match(/\/(?:chroma-videos|campaign-videos)\/[a-z0-9_-]+\.mp4/gi) || []
+  const uniquePaths = Array.from(new Set(matches.map(m => m.replace(/^\/+/, ''))))
+  const publicRoot = path.resolve(process.cwd(), 'public')
+  const assets: DeployMediaAsset[] = []
+
+  for (const relPath of uniquePaths) {
+    const absPath = path.resolve(publicRoot, relPath)
+    if (!absPath.startsWith(publicRoot + path.sep) || !fs.existsSync(absPath)) continue
+    try {
+      const buf = fs.readFileSync(absPath)
+      const sha1 = crypto.createHash('sha1').update(buf).digest('hex')
+      assets.push({ file: relPath, buf, sha1, size: buf.length })
+    } catch {
+      // Skip unreadable asset
+    }
+  }
+  return assets
+}
+
+async function ensureVercelFileUploaded(token: string, buf: Buffer, sha1: string): Promise<void> {
+  if (uploadedVercelShas.has(sha1)) return
+  const upRes = await fetch('https://api.vercel.com/v2/files', {
+    method: 'POST',
+    headers: {
+      Authorization: `Bearer ${token}`,
+      'Content-Type': 'application/octet-stream',
+      'Content-Length': String(buf.length),
+      'x-vercel-digest': sha1,
+    },
+    body: new Uint8Array(buf),
+    signal: AbortSignal.timeout(45000),
+  })
+  if (upRes.ok || upRes.status === 409) {
+    uploadedVercelShas.add(sha1)
+    return
+  }
+  const errData = await upRes.json().catch(() => ({}))
+  throw new Error(String(errData.error?.message || `Vercel Upload HTTP ${upRes.status}`))
+}
+
 async function pickPublicVercelHost(aliases: string[], fallbackHost?: string): Promise<string> {
   const unique = Array.from(new Set(aliases.filter(Boolean)))
   const sorted = [...unique].sort((a, b) => a.length - b.length)
@@ -255,20 +305,43 @@ export async function deployToVercel(
   }
 
   const b64 = Buffer.from(html, 'utf-8').toString('base64')
+  const mediaAssets = extractLocalMediaAssets(html)
+  if (mediaAssets.length > 0) {
+    await Promise.all(mediaAssets.map(a => ensureVercelFileUploaded(token, a.buf, a.sha1)))
+  }
 
-  const res = await fetch('https://api.vercel.com/v13/deployments?skipAutoDetectionConfirmation=1', {
-    method: 'POST',
-    headers,
-    body: JSON.stringify({
-      name: safeName,
-      target: 'production',
-      projectSettings: { framework: null },
-      files: [{ file: 'index.html', data: b64, encoding: 'base64' }],
-    }),
-    signal: AbortSignal.timeout(25000),
-  })
+  const manifestFiles: Array<Record<string, unknown>> = [
+    { file: 'index.html', data: b64, encoding: 'base64' },
+    ...mediaAssets.map(a => ({ file: a.file, sha: a.sha1, size: a.size })),
+  ]
 
-  const data = await res.json().catch(() => ({}))
+  const createDeployment = async () =>
+    fetch('https://api.vercel.com/v13/deployments?skipAutoDetectionConfirmation=1', {
+      method: 'POST',
+      headers,
+      body: JSON.stringify({
+        name: safeName,
+        target: 'production',
+        projectSettings: { framework: null },
+        files: manifestFiles,
+      }),
+      signal: AbortSignal.timeout(40000),
+    })
+
+  let res = await createDeployment()
+  let data = await res.json().catch(() => ({}))
+
+  if (res.status === 400 && data.error?.code === 'missing_files' && Array.isArray(data.error?.missing)) {
+    const missing = new Set<string>(data.error.missing.map(String))
+    for (const a of mediaAssets) {
+      if (missing.has(a.sha1)) {
+        uploadedVercelShas.delete(a.sha1)
+        await ensureVercelFileUploaded(token, a.buf, a.sha1)
+      }
+    }
+    res = await createDeployment()
+    data = await res.json().catch(() => ({}))
+  }
   if (!res.ok) {
     const rawMsg = String(data.error?.message || `Vercel API HTTP ${res.status}`)
     if (res.status === 403 && (/permission to create a project/i.test(rawMsg) || String(data.error?.code || '') === 'forbidden')) {
@@ -388,30 +461,45 @@ export async function deployToNetlify(
 
   const htmlBuf = Buffer.from(html, 'utf-8')
   const sha1 = crypto.createHash('sha1').update(htmlBuf).digest('hex')
+  const mediaAssets = extractLocalMediaAssets(html)
+  const manifest: Record<string, string> = { '/index.html': sha1 }
+  const bufBySha = new Map<string, Array<{ path: string; buf: Buffer }>>()
+  bufBySha.set(sha1, [{ path: 'index.html', buf: htmlBuf }])
+  for (const asset of mediaAssets) {
+    manifest[`/${asset.file}`] = asset.sha1
+    const list = bufBySha.get(asset.sha1) || []
+    list.push({ path: asset.file, buf: asset.buf })
+    bufBySha.set(asset.sha1, list)
+  }
 
   const depRes = await fetch(`https://api.netlify.com/api/v1/sites/${siteId}/deploys`, {
     method: 'POST',
     headers,
-    body: JSON.stringify({ files: { '/index.html': sha1 } }),
-    signal: AbortSignal.timeout(15000),
+    body: JSON.stringify({ files: manifest }),
+    signal: AbortSignal.timeout(20000),
   })
   const depData = await depRes.json().catch(() => ({}))
   if (!depRes.ok || !depData.id) {
     throw new Error(depData.message || `Netlify Deploy HTTP ${depRes.status}`)
   }
 
-  if (Array.isArray(depData.required) && depData.required.includes(sha1)) {
-    const upRes = await fetch(`https://api.netlify.com/api/v1/deploys/${depData.id}/files/index.html`, {
-      method: 'PUT',
-      headers: {
-        Authorization: `Bearer ${token}`,
-        'Content-Type': 'application/octet-stream',
-      },
-      body: htmlBuf,
-      signal: AbortSignal.timeout(20000),
-    })
-    if (!upRes.ok) {
-      throw new Error(`Netlify Upload HTTP ${upRes.status}`)
+  if (Array.isArray(depData.required) && depData.required.length > 0) {
+    for (const reqSha of depData.required as string[]) {
+      const entries = bufBySha.get(reqSha) || []
+      for (const entry of entries) {
+        const upRes = await fetch(`https://api.netlify.com/api/v1/deploys/${depData.id}/files/${entry.path}`, {
+          method: 'PUT',
+          headers: {
+            Authorization: `Bearer ${token}`,
+            'Content-Type': 'application/octet-stream',
+          },
+          body: new Uint8Array(entry.buf),
+          signal: AbortSignal.timeout(45000),
+        })
+        if (!upRes.ok) {
+          throw new Error(`Netlify Upload HTTP ${upRes.status} (${entry.path})`)
+        }
+      }
     }
   }
 
@@ -422,7 +510,7 @@ async function upsertGitHubFile(
   owner: string,
   repoName: string,
   filePath: string,
-  content: string,
+  content: string | Buffer,
   message: string,
   headers: Record<string, string>,
   overwrite = true
@@ -436,15 +524,19 @@ async function upsertGitHubFile(
     if (existingData.sha) existingSha = existingData.sha
   }
 
+  const encoded = Buffer.isBuffer(content)
+    ? content.toString('base64')
+    : Buffer.from(content, 'utf-8').toString('base64')
+
   const putRes = await fetch(contentsUrl, {
     method: 'PUT',
     headers,
     body: JSON.stringify({
       message,
-      content: Buffer.from(content, 'utf-8').toString('base64'),
+      content: encoded,
       ...(existingSha ? { sha: existingSha } : {}),
     }),
-    signal: AbortSignal.timeout(20000),
+    signal: AbortSignal.timeout(45000),
   })
   if (!putRes.ok) {
     const err = await putRes.json().catch(() => ({}))
@@ -545,12 +637,22 @@ export async function deployToGitHubPages(params: {
     ),
   ])
 
+  const isRootPagesRepo = repoName.toLowerCase() === `${owner.toLowerCase()}.github.io`
+  const subPrefix = (!isRootPagesRepo && !hasCustomBase) ? `/${repoName}` : ''
+  const mediaAssets = extractLocalMediaAssets(html)
+  for (const asset of mediaAssets) {
+    await upsertGitHubFile(owner, repoName, asset.file, asset.buf, `Adicionar midia ${asset.file}`, ghHeaders, false)
+  }
+  const deployedHtml = subPrefix
+    ? html.replace(/(["'])\/((?:chroma-videos|campaign-videos)\/[^"']+)/g, `$1${subPrefix}/$2`)
+    : html
+
   const unlistedPath = deployPath || `${sanitizeSlug(slug).slice(0, 48)}-${crypto.randomBytes(3).toString('hex')}`
   await upsertGitHubFile(
     owner,
     repoName,
     `${unlistedPath}/index.html`,
-    html,
+    deployedHtml,
     `Publicar prévia ${unlistedPath}`,
     ghHeaders,
     true
@@ -583,7 +685,6 @@ export async function deployToGitHubPages(params: {
     }
   }
 
-  const isRootPagesRepo = repoName.toLowerCase() === `${owner.toLowerCase()}.github.io`
   const publishedUrl = isRootPagesRepo
     ? `https://${owner}.github.io/${unlistedPath}/`
     : `https://${owner}.github.io/${repoName}/${unlistedPath}/`
